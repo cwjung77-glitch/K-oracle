@@ -1,87 +1,5 @@
 [
   {
-    "slug": "txt-beomgyu-saju-analysis-destiny-water-dragon-en",
-    "type": "SAJU",
-    "idol": "K-Pop Astrology Four Pillars of Destiny",
-    "title": "TXT Beomgyu Saju Analysis: The Destiny of the Water Dragon",
-    "hook": "Explore the cosmic blueprint of TXT's Beomgyu through the ancient Korean Saju system. Discover how his Water Dragon Day Master and strong Wood energy fuel his undeniable charisma a...",
-    "date": "2026-09-09",
-    "tags": [
-      "TXT",
-      "Beomgyu",
-      "Saju Analysis",
-      "K-Pop Astrology",
-      "Four Pillars of Destiny"
-    ],
-    "callToAction": "Check Your Cosmic Compatibility with Idol at thekoracle.com",
-    "socialFormat": "1080x1350 (IG Carousel)",
-    "slides": [
-      {
-        "slide": 1,
-        "type": "COVER",
-        "headline": "TXT Beomgyu Saju Analysis: The Destiny of the Water Dragon",
-        "badge": "KOREAN ASTROLOGY (SAJU)"
-      },
-      {
-        "slide": 2,
-        "type": "ANALYSIS",
-        "text": "Explore the cosmic blueprint of TXT's Beomgyu through the ancient Korean Saju system. Discover how his Water Dragon Day Master and strong Wood energy fuel his undeniable charisma a..."
-      },
-      {
-        "slide": 3,
-        "type": "VERDICT",
-        "text": "Four Pillars & Daewoon 10-Year Flow"
-      },
-      {
-        "slide": 4,
-        "type": "CTA",
-        "text": "Link in Bio: thekoracle.com",
-        "promoCode": "KVIBE777 (YesStyle)"
-      }
-    ]
-  },
-  {
-    "slug": "txt-huening-kai-saju-destiny-analysis-en",
-    "type": "SAJU",
-    "idol": "TXT Huening Kai",
-    "title": "TXT Huening Kai Saju Analysis: The Towering Pine Rooted in Mystic Dragon Soil",
-    "hook": "TXT’s Huening Kai is born under the Gap Wood Day Master, sitting directly upon the Jin (Dragon) Earth branch. This rare combination creates the mystical image of a towering ancient...",
-    "date": "2026-10-29",
-    "tags": [
-      "Saju",
-      "Korean Astrology",
-      "Four Pillars of Destiny",
-      "TXT",
-      "Huening Kai"
-    ],
-    "callToAction": "Check Your Cosmic Compatibility with Idol at thekoracle.com",
-    "socialFormat": "1080x1350 (IG Carousel)",
-    "slides": [
-      {
-        "slide": 1,
-        "type": "COVER",
-        "headline": "TXT Huening Kai Saju Analysis: The Towering Pine Rooted in Mystic Dragon Soil",
-        "badge": "KOREAN ASTROLOGY (SAJU)"
-      },
-      {
-        "slide": 2,
-        "type": "ANALYSIS",
-        "text": "TXT’s Huening Kai is born under the Gap Wood Day Master, sitting directly upon the Jin (Dragon) Earth branch. This rare combination creates the mystical image of a towering ancient..."
-      },
-      {
-        "slide": 3,
-        "type": "VERDICT",
-        "text": "Four Pillars & Daewoon 10-Year Flow"
-      },
-      {
-        "slide": 4,
-        "type": "CTA",
-        "text": "Link in Bio: thekoracle.com",
-        "promoCode": "KVIBE777 (YesStyle)"
-      }
-    ]
-  },
-  {
     "slug": "txt-hueningkai-personal-color-analysis-en",
     "type": "BEAUTY",
     "idol": "TXT Hueningkai",
@@ -686,6 +604,88 @@
         "slide": 2,
         "type": "ANALYSIS",
         "text": "Korean Saju (사주)—the Four Pillars of Destiny—is an ancient Eastern system that decodes your core personality, hidden talents, and life trajectory using four exact details: your bir..."
+      },
+      {
+        "slide": 3,
+        "type": "VERDICT",
+        "text": "Four Pillars & Daewoon 10-Year Flow"
+      },
+      {
+        "slide": 4,
+        "type": "CTA",
+        "text": "Link in Bio: thekoracle.com",
+        "promoCode": "KVIBE777 (YesStyle)"
+      }
+    ]
+  },
+  {
+    "slug": "zerobaseone-jiwoong-saju-analysis-en",
+    "type": "SAJU",
+    "idol": "ZEROBASEONE Jiwoong",
+    "title": "ZEROBASEONE Jiwoong A Charismatic Winter Sun A Saju Destiny Analysis",
+    "hook": "ZEROBASEONE's Jiwoong, a captivating Byeong (Yang Fire) Day Master born in the deep winter month of Gye-Ja (Yin Water Rat), embodies the essence of a radiant sun shining through th...",
+    "date": "2026-12-01",
+    "tags": [
+      "Saju",
+      "Korean Astrology",
+      "Four Pillars of Destiny",
+      "ZEROBASEONE",
+      "Jiwoong"
+    ],
+    "callToAction": "Check Your Cosmic Compatibility with Idol at thekoracle.com",
+    "socialFormat": "1080x1350 (IG Carousel)",
+    "slides": [
+      {
+        "slide": 1,
+        "type": "COVER",
+        "headline": "ZEROBASEONE Jiwoong A Charismatic Winter Sun A Saju Destiny Analysis",
+        "badge": "KOREAN ASTROLOGY (SAJU)"
+      },
+      {
+        "slide": 2,
+        "type": "ANALYSIS",
+        "text": "ZEROBASEONE's Jiwoong, a captivating Byeong (Yang Fire) Day Master born in the deep winter month of Gye-Ja (Yin Water Rat), embodies the essence of a radiant sun shining through th..."
+      },
+      {
+        "slide": 3,
+        "type": "VERDICT",
+        "text": "Four Pillars & Daewoon 10-Year Flow"
+      },
+      {
+        "slide": 4,
+        "type": "CTA",
+        "text": "Link in Bio: thekoracle.com",
+        "promoCode": "KVIBE777 (YesStyle)"
+      }
+    ]
+  },
+  {
+    "slug": "zerobaseone-matthew-saju-analysis-en",
+    "type": "SAJU",
+    "idol": "ZEROBASEONE Matthew",
+    "title": "The Gleaming Gem: Unveiling ZEROBASEONE Matthew's Saju Destiny",
+    "hook": "ZEROBASEONE's Matthew, a rare and refined Sin (Yin Metal) Day Master, embodies the essence of a gleaming gem. His Saju chart reveals a powerful combination of artistic expression, ...",
+    "date": "2026-12-02",
+    "tags": [
+      "Saju",
+      "Korean Astrology",
+      "Four Pillars of Destiny",
+      "ZEROBASEONE",
+      "Matthew"
+    ],
+    "callToAction": "Check Your Cosmic Compatibility with Idol at thekoracle.com",
+    "socialFormat": "1080x1350 (IG Carousel)",
+    "slides": [
+      {
+        "slide": 1,
+        "type": "COVER",
+        "headline": "The Gleaming Gem: Unveiling ZEROBASEONE Matthew's Saju Destiny",
+        "badge": "KOREAN ASTROLOGY (SAJU)"
+      },
+      {
+        "slide": 2,
+        "type": "ANALYSIS",
+        "text": "ZEROBASEONE's Matthew, a rare and refined Sin (Yin Metal) Day Master, embodies the essence of a gleaming gem. His Saju chart reveals a powerful combination of artistic expression, ..."
       },
       {
         "slide": 3,
