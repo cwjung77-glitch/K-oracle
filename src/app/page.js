@@ -331,8 +331,14 @@ export default function OracleLanding() {
                     <div className="bg-gradient-to-b from-zinc-800/40 to-black border-2 border-zinc-400 rounded-2xl p-6 flex flex-col relative transform md:-translate-y-4 shadow-lg shadow-white/10 z-10">
                       <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-zinc-100 text-black text-xs font-black px-4 py-1 rounded-full whitespace-nowrap">{t('most_popular', lang) || 'MOST POPULAR'}</div>
                       <h3 className="text-3xl font-black text-white drop-shadow-md">{t('vip_masterplan', lang) || '26+27 VIP Masterplan'}</h3>
-                      <p className="text-violet-300 font-bold text-sm mt-2 mb-4 tracking-wide">{t('ult_15_months', lang) || 'THE ULTIMATE 15-MONTH MASTERPLAN'}</p>
-                      <div className="text-5xl font-black mb-6 text-transparent bg-clip-text bg-gradient-to-r from-violet-300 to-fuchsia-400 drop-shadow-md"><span className="text-3xl text-violet-500/80 mr-1">$</span>11.99</div>
+                      <p className="text-violet-300 font-bold text-sm mt-2 mb-3 tracking-wide">{t('ult_15_months', lang) || 'THE ULTIMATE 15-MONTH MASTERPLAN'}</p>
+                      <div className="flex items-baseline gap-2.5 mb-2">
+                        <div className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-300 to-fuchsia-400 drop-shadow-md"><span className="text-3xl text-violet-500/80 mr-1">$</span>11.99</div>
+                        <span className="text-lg font-bold text-zinc-500 line-through">$24.99</span>
+                      </div>
+                      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold mb-5 w-fit">
+                        Best Value • Only +$2 more than 2027 Full Year
+                      </div>
                       <ul className="space-y-3 mb-8 text-sm text-zinc-200 flex-grow">
                         <li className="flex gap-2 items-start"><Zap size={16} className="text-zinc-300 flex-shrink-0 mt-0.5" /> 15-Month Energy Flow (Q4 &apos;26 + 2027)</li>
                         <li className="flex gap-2 items-start font-semibold text-white"><Zap size={16} className="text-emerald-400 flex-shrink-0 mt-0.5" /> 30+ Pages Comprehensive VIP PDF Report</li>

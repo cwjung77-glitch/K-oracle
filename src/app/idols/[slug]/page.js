@@ -48,8 +48,71 @@ export default async function IdolProfilePage({ params }) {
   const { member, group } = parseIdolName(idolData.name);
   const saju = getSajuFromDate(idolData.dob);
 
+  const BASE_URL = 'https://www.thekoracle.com';
+  const profileUrl = `${BASE_URL}/idols/${slug}`;
+  const hasGroup = Boolean(group && group !== 'Solo/Unknown');
+  const displayName = hasGroup ? `${member} (${group})` : member;
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: BASE_URL,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Idols',
+        item: `${BASE_URL}/idols`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: displayName,
+        item: profileUrl,
+      },
+    ],
+  };
+
+  const personJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: member,
+    alternateName: displayName,
+    url: profileUrl,
+    birthDate: idolData.dob,
+    jobTitle: 'K-Pop Idol',
+    description: `Explore the Korean Saju (Four Pillars of Destiny) astrology profile and cosmic blueprint for ${displayName}.`,
+    ...(hasGroup
+      ? {
+          memberOf: {
+            '@type': 'MusicGroup',
+            name: group,
+          },
+        }
+      : {}),
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': profileUrl,
+    },
+  };
+
+  const safeJsonLd = (schema) => JSON.stringify(schema).replace(/</g, '\\u003c');
+
   return (
     <div className="min-h-screen bg-black text-white pt-24 pb-20">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(personJsonLd) }}
+      />
       
         {/* Simple Global Nav */}
         <div className="absolute top-0 left-0 w-full p-6 flex justify-between items-center max-w-3xl mx-auto right-0 z-50">

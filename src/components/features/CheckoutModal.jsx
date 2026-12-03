@@ -1,60 +1,91 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Lock, ShieldCheck, Loader2, CreditCard, Smartphone, AlertCircle } from 'lucide-react';
+import { Lock, ShieldCheck, Loader2, AlertCircle, CheckCircle2, Sparkles } from 'lucide-react';
 
 export default function CheckoutModal({ isOpen, onClose, onSuccess, activeTab, selectedPlan }) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  
+
   if (!isOpen) return null;
 
   const isBeauty = activeTab === 'beauty';
   const isDaily = activeTab === 'daily';
-  
-  let productName = "2026 Full Destiny Report";
-  let price = "$4.99";
-  
+
+  let productName = "26+27 VIP Masterplan";
+  let price = "$11.99";
+  let originalPrice = "$24.99";
+  let deliverables = [
+    "30+ Page Custom Four Pillars PDF & Web Report",
+    "15-Month Energy Heatmap (Q4 2026 + Full 2027)",
+    "3D Holographic 2027 Amulet + 1:1 Master Q&A",
+  ];
+
   if (isBeauty) {
-    productName = "K-Beauty Deep Dive Report";
+    productName = "K-Beauty Cheongdam Styling Masterplan";
     price = "$9.99";
+    originalPrice = "$29.99";
+    deliverables = [
+      "Unlocked 9-Pan Signature Aura Color Palette",
+      "Salon Hair Dye, Bleach & Toner Formula Card",
+      "Cheongdam Makeup Recipe + 1:1 Stylist VIP Q&A",
+    ];
   } else if (isDaily || selectedPlan === 'daily') {
-    productName = "Daily Cosmic Fortune";
+    productName = "Daily Deep Fortune + Bonus Amulet";
     price = "$0.99";
-  } else {
-    if (selectedPlan === 'q4') {
-      productName = "2026 Q4 Finale";
-      price = "$4.99";
-    } else if (selectedPlan === 'compatibility') {
-      productName = "Deep Chemistry & Compatibility Report";
-      price = "$4.99";
-    } else if (selectedPlan === 'fullyear') {
-      productName = "2027 Full Year";
-      price = "$9.99";
-    } else {
-      productName = "26+27 VIP Masterplan";
-      price = "$11.99";
-    }
+    originalPrice = "$2.99";
+    deliverables = [
+      "Unlocked Deep Romance & Love Timing Forecast",
+      "Today's Critical Wealth & Career Window",
+      "Downloadable High-Res Lucky Lock-Screen Amulet",
+    ];
+  } else if (selectedPlan === 'q4') {
+    productName = "2026 Q4 Destiny Finale";
+    price = "$4.99";
+    originalPrice = "$9.99";
+    deliverables = [
+      "Oct – Dec 2026 Exact Four Pillars Forecast",
+      "Wealth, Career & Romance Risk Windows",
+      "Instant Access + 1:1 Follow-Up Consultation",
+    ];
+  } else if (selectedPlan === 'compatibility') {
+    productName = "Deep Chemistry & Past-Life Karma Report";
+    price = "$4.99";
+    originalPrice = "$12.99";
+    deliverables = [
+      "Deep Day Master Chemistry & Clash Breakdown",
+      "Past-Life Karma & Red-Flag Matrix",
+      "Downloadable VIP Chemistry PDF + Master Q&A",
+    ];
+  } else if (selectedPlan === 'fullyear') {
+    productName = "2027 Full Year Saju Forecast";
+    price = "$9.99";
+    originalPrice = "$19.99";
+    deliverables = [
+      "Full 12-Month 2027 Energy & Wealth Heatmap",
+      "Deep Love, Career & Hidden Karma Analysis",
+      "Comprehensive Downloadable PDF Report",
+    ];
   }
 
-  const themeColor = isBeauty ? "text-pink-400" : isDaily ? "text-fuchsia-400" : "text-yellow-500";
-  const bgTheme = isBeauty ? "bg-pink-500" : isDaily ? "bg-fuchsia-500" : "bg-yellow-500";
-  const hoverTheme = isBeauty ? "hover:bg-pink-600" : isDaily ? "hover:bg-fuchsia-600" : "hover:bg-yellow-600";
+  const themeColor = isBeauty ? "text-pink-400" : isDaily ? "text-fuchsia-400" : "text-yellow-400";
+  const bgTheme = isBeauty ? "bg-gradient-to-r from-pink-500 to-purple-500 text-white" : isDaily ? "bg-gradient-to-r from-fuchsia-500 to-violet-500 text-white" : "bg-gradient-to-r from-yellow-400 to-amber-500 text-zinc-950";
 
   const handlePay = async (e) => {
     e.preventDefault();
     setIsProcessing(true);
     setErrorMsg("");
-    
+
     try {
-      const email = e.target && e.target.email ? e.target.email.value : 'cwjung77@gmail.com';
+      const email = e.target && e.target.email ? e.target.email.value.trim() : '';
       try {
         localStorage.setItem('purchasedProduct', activeTab);
         localStorage.setItem('purchasedPlan', selectedPlan || 'bundle');
-      } catch(err) {
+        if (email) localStorage.setItem('buyerEmail', email);
+      } catch (err) {
         console.warn("localStorage disabled", err);
       }
-      
+
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 8000);
 
@@ -64,13 +95,13 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess, activeTab, s
         body: JSON.stringify({
           productId: selectedPlan || 'bundle',
           email,
-          activeTab
+          activeTab,
         }),
-        signal: controller.signal
+        signal: controller.signal,
       });
-      
+
       clearTimeout(timeoutId);
-      
+
       if (!response.ok) {
         throw new Error(`Server error: ${response.status}`);
       }
@@ -92,88 +123,97 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess, activeTab, s
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div 
+      <div
         className="absolute inset-0 bg-black/80 backdrop-blur-sm"
         onClick={onClose}
       />
-      
-      <div className="relative w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
-        <div className="p-6 border-b border-zinc-800">
+
+      <div className="relative w-full max-w-md bg-zinc-900 border border-zinc-700/80 rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200 text-left">
+        <div className="p-6 border-b border-zinc-800 bg-gradient-to-b from-zinc-800/40 to-transparent">
           <div className="flex justify-between items-center">
-            <h3 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
-              <ShieldCheck className={themeColor} size={24} />
-              K-ORACLE Premium
+            <h3 className="text-lg font-black text-white tracking-tight flex items-center gap-2">
+              <Sparkles className={themeColor} size={20} />
+              K-ORACLE VIP ACCESS
             </h3>
-            <button 
+            <button
               onClick={onClose}
-              className="text-zinc-500 hover:text-white transition-colors"
+              className="text-zinc-500 hover:text-white transition-colors px-2 py-1"
+              aria-label="Close checkout"
             >
               ✕
             </button>
           </div>
-          
+
           <div className="mt-4">
-            <p className={`text-sm font-black uppercase tracking-wider ${themeColor}`}>
+            <p className={`text-xs font-black uppercase tracking-widest ${themeColor}`}>
               {productName}
             </p>
-            <div className="mt-1 flex items-baseline gap-1">
+            <div className="mt-1.5 flex items-baseline gap-2.5">
               <span className="text-4xl font-black text-white">{price}</span>
+              <span className="text-sm font-bold text-zinc-500 line-through">{originalPrice}</span>
+              <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                One-Time • No Subscription
+              </span>
             </div>
           </div>
         </div>
 
-        <form onSubmit={handlePay} className="p-6">
-          <div className="space-y-4 animate-in fade-in duration-300">
-            <div className="p-3 bg-violet-950/30 border border-violet-500/30 rounded-xl text-xs text-zinc-300 flex items-center gap-2.5">
-              <ShieldCheck className="text-emerald-400 shrink-0" size={18} />
-              <span>Verified with Korean 50-Master Traditional Matrix (0% AI Contradiction Guarantee).</span>
-            </div>
-            <p className="text-sm text-zinc-400 leading-relaxed mb-4">
-              To ensure the highest level of security and global compliance, your payment will be processed securely by our official merchant of record, <strong className="text-white">Gumroad</strong>.
-            </p>
-            
-            {errorMsg && (
-              <div className="bg-red-500/10 border border-red-500/50 text-red-400 p-3 rounded-lg text-sm flex gap-2 items-center">
-                <AlertCircle size={16} />
-                {errorMsg}
+        <form onSubmit={handlePay} className="p-6 space-y-5">
+          {/* Included Deliverables Checklist */}
+          <div className="bg-black/50 border border-white/10 rounded-2xl p-4 space-y-2.5">
+            {deliverables.map((item, idx) => (
+              <div key={idx} className="flex items-start gap-2.5 text-xs sm:text-sm text-zinc-200">
+                <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+                <span>{item}</span>
               </div>
-            )}
+            ))}
+          </div>
 
-            <div>
-              <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
-                EMAIL FOR RECEIPT & ACCESS
-              </label>
-              <input 
-                type="email" 
-                name="email"
-                required
-                placeholder="Enter your email for instant access..."
-                defaultValue=""
-                className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 text-white rounded-xl focus:ring-2 focus:ring-white focus:border-transparent transition-all outline-none"
-              />
+          {errorMsg && (
+            <div className="bg-red-500/10 border border-red-500/50 text-red-400 p-3 rounded-xl text-sm flex gap-2 items-center">
+              <AlertCircle size={16} />
+              {errorMsg}
             </div>
+          )}
+
+          <div>
+            <label className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
+              EMAIL FOR INSTANT PDF &amp; RECEIPT
+            </label>
+            <input
+              type="email"
+              name="email"
+              required
+              placeholder="you@example.com"
+              defaultValue={typeof window !== 'undefined' ? localStorage.getItem('buyerEmail') || '' : ''}
+              className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 text-white rounded-xl focus:ring-2 focus:ring-yellow-400 focus:border-transparent transition-all outline-none text-sm"
+            />
           </div>
 
-          <div className="mt-8">
-            <button
-              type="submit"
-              disabled={isProcessing}
-              className={`w-full flex items-center justify-center gap-2 ${bgTheme} text-zinc-900 font-black text-lg py-4 px-6 rounded-xl ${hoverTheme} transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_20px_rgba(234,179,8,0.2)]`}
-            >
-              {isProcessing ? (
-                <Loader2 size={24} className="animate-spin" />
-              ) : (
-                <>
-                  <ShieldCheck size={24} />
-                  Proceed to Secure Checkout
-                </>
-              )}
-            </button>
+          <button
+            type="submit"
+            disabled={isProcessing}
+            className={`w-full flex items-center justify-center gap-2 ${bgTheme} font-black text-base sm:text-lg py-4 px-6 rounded-2xl hover:opacity-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-[0_0_25px_rgba(234,179,8,0.2)]`}
+          >
+            {isProcessing ? (
+              <Loader2 size={22} className="animate-spin" />
+            ) : (
+              <>
+                <ShieldCheck size={20} />
+                Unlock Instant Access — {price}
+              </>
+            )}
+          </button>
+
+          <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-zinc-400 pt-1">
+            <span className="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 font-semibold">Apple Pay</span>
+            <span className="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 font-semibold">PayPal</span>
+            <span className="px-2 py-0.5 rounded bg-zinc-800 border border-zinc-700 font-semibold">Visa / Mastercard</span>
           </div>
-          
-          <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-zinc-500 font-medium tracking-wide">
+
+          <p className="flex items-center justify-center gap-1.5 text-[11px] text-zinc-500 font-medium tracking-wide">
             <Lock size={12} />
-            256-BIT SECURE ENCRYPTION
+            Secured by Gumroad • Instant Redirect After Payment
           </p>
         </form>
       </div>

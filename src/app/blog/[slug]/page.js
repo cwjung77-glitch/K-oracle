@@ -7,7 +7,74 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import BlogEngagement from '@/components/features/BlogEngagement';
 import BlogNavbar from '@/components/features/BlogNavbar';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Globe } from 'lucide-react';
+
+const BASE_URL = 'https://www.thekoracle.com';
+
+const SUPPORTED_LANGUAGES = [
+  { code: 'en', label: 'English', native: 'English' },
+  { code: 'es', label: 'Spanish', native: 'Español' },
+  { code: 'th', label: 'Thai', native: 'ไทย' },
+  { code: 'id', label: 'Indonesian', native: 'Bahasa Indonesia' },
+  { code: 'ja', label: 'Japanese', native: '日本語' },
+  { code: 'de', label: 'German', native: 'Deutsch' },
+  { code: 'it', label: 'Italian', native: 'Italiano' },
+  { code: 'pt', label: 'Portuguese', native: 'Português' },
+  { code: 'pl', label: 'Polish', native: 'Polski' },
+  { code: 'ru', label: 'Russian', native: 'Русский' },
+  { code: 'vi', label: 'Vietnamese', native: 'Tiếng Việt' },
+  { code: 'fr', label: 'French', native: 'Français' },
+];
+
+const LANG_SUFFIX_REGEX = new RegExp(
+  `-(${SUPPORTED_LANGUAGES.map((lang) => lang.code).join('|')})$`
+);
+
+let cachedBlogFileSet = null;
+
+function getBlogFileSet() {
+  if (cachedBlogFileSet) return cachedBlogFileSet;
+  try {
+    const contentDir = path.join(process.cwd(), 'src/content/blog');
+    cachedBlogFileSet = new Set(fs.readdirSync(contentDir));
+  } catch {
+    cachedBlogFileSet = new Set();
+  }
+  return cachedBlogFileSet;
+}
+
+function getLanguageContext(slug) {
+  const match = slug.match(LANG_SUFFIX_REGEX);
+  const currentLang = match ? match[1] : 'en';
+  const baseSlug = match ? slug.slice(0, -match[0].length) : slug;
+  const fileSet = getBlogFileSet();
+
+  const availableLanguages = SUPPORTED_LANGUAGES.filter((lang) =>
+    fileSet.has(`${baseSlug}-${lang.code}.md`)
+  );
+
+  const alternatesLanguages = {};
+  for (const lang of availableLanguages) {
+    alternatesLanguages[lang.code] = `${BASE_URL}/blog/${baseSlug}-${lang.code}`;
+  }
+
+  if (alternatesLanguages.en) {
+    alternatesLanguages['x-default'] = alternatesLanguages.en;
+  } else if (availableLanguages.length > 0) {
+    alternatesLanguages['x-default'] = `${BASE_URL}/blog/${slug}`;
+  }
+
+  return {
+    currentLang,
+    baseSlug,
+    availableLanguages,
+    alternatesLanguages,
+  };
+}
+
+function safeJsonLd(data) {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
 
 export async function generateStaticParams() {
   const contentDir = path.join(process.cwd(), 'src/content/blog');
@@ -31,17 +98,21 @@ export async function generateMetadata({ params }) {
   try {
     const fileContent = fs.readFileSync(filePath, 'utf8');
     const { data } = matter(fileContent);
+    const { alternatesLanguages } = getLanguageContext(slug);
+    const hasAlternates = Object.keys(alternatesLanguages).length > 0;
+
     return {
       title: data.title + ' | K-Oracle Blog',
       description: data.excerpt,
       keywords: data.tags?.join(', '),
       alternates: {
-        canonical: `/blog/${slug}`,
+        canonical: `${BASE_URL}/blog/${slug}`,
+        ...(hasAlternates ? { languages: alternatesLanguages } : {}),
       },
       openGraph: {
         title: data.title,
         description: data.excerpt,
-        url: `https://www.thekoracle.com/blog/${slug}`,
+        url: `${BASE_URL}/blog/${slug}`,
         type: 'article',
       },
     };
@@ -70,17 +141,63 @@ export default async function BlogPost({ params }) {
     notFound();
   }
 
+  const { currentLang, baseSlug, availableLanguages } = getLanguageContext(slug);
+  const articleUrl = `${BASE_URL}/blog/${slug}`;
+
   // Article Schema
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: data.title,
     description: data.excerpt,
+    url: articleUrl,
+    inLanguage: currentLang,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': articleUrl,
+    },
     author: {
       '@type': 'Organization',
       name: data.author || 'K-Oracle',
+      url: BASE_URL,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'K-Oracle',
+      url: BASE_URL,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${BASE_URL}/favicon.ico`,
+      },
     },
     datePublished: data.date,
+    dateModified: data.updatedAt || data.date,
+  };
+
+  // BreadcrumbList Schema
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: BASE_URL,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Blog',
+        item: `${BASE_URL}/blog`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: data.title,
+        item: articleUrl,
+      },
+    ],
   };
 
   // Extract FAQs for AEO (Answer Engine Optimization) & GEO FAQPage Schema
@@ -108,12 +225,16 @@ export default async function BlogPost({ params }) {
       {/* AEO JSON-LD Structured Data */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
       />
       {faqSchema.mainEntity.length > 0 && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
+          dangerouslySetInnerHTML={{ __html: safeJsonLd(faqSchema) }}
         />
       )}
       {/* Lite Cosmic Aurora Background for Blog (Optimized for Reading) */}
@@ -171,6 +292,41 @@ export default async function BlogPost({ params }) {
           <div className="mt-12 pt-8 border-t border-white/10 text-sm text-zinc-500 italic">
             Disclaimer: This analysis is based on publicly available birth data and is for entertainment purposes only. It is not affiliated with, or endorsed by, the individuals mentioned.
           </div>
+        )}
+
+        {availableLanguages.length > 1 && (
+          <nav
+            aria-label="Available languages"
+            className="mt-10 pt-6 border-t border-white/10"
+          >
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-zinc-500 mb-3">
+              <Globe size={14} className="text-yellow-500/80" />
+              <span>Available in {availableLanguages.length} Languages</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {availableLanguages.map((lang) => {
+                const targetSlug = `${baseSlug}-${lang.code}`;
+                const isCurrent = lang.code === currentLang && slug === targetSlug;
+                return (
+                  <Link
+                    key={lang.code}
+                    href={`/blog/${targetSlug}`}
+                    hrefLang={lang.code}
+                    lang={lang.code}
+                    aria-current={isCurrent ? 'page' : undefined}
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors ${
+                      isCurrent
+                        ? 'bg-yellow-500/15 border-yellow-500/40 text-yellow-400'
+                        : 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:border-yellow-500/30 hover:bg-white/[0.06]'
+                    }`}
+                  >
+                    <span className="uppercase opacity-70 mr-1.5">{lang.code}</span>
+                    <span>{lang.native}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </nav>
         )}
 
         <BlogEngagement title={data.title} slug={slug} />

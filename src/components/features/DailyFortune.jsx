@@ -264,24 +264,53 @@ export default function DailyFortune({ lang, hasPaid, onGoToPremium }) {
               </div>
 
               {hasPaid ? (
-                <div className="mt-6 border border-yellow-500/30 rounded-2xl p-6 bg-black relative overflow-hidden shadow-[0_0_40px_rgba(234,179,8,0.2)]">
-                  <div className="absolute inset-0 bg-[url('/noise.png')] opacity-30 mix-blend-overlay"></div>
-                  <div className="relative z-10 flex flex-col items-center">
-                    <h3 className="text-yellow-400 font-bold tracking-widest text-sm mb-4 uppercase">{t('exclusive_amulet', lang)}</h3>
-                                        <div id="daily-talisman-card" className="w-48 h-64 bg-zinc-900 rounded-2xl flex flex-col items-center justify-center p-4 border border-yellow-500/50 mb-4 shadow-xl relative overflow-hidden">
-                      <div className="absolute top-2 left-2 right-2 bottom-2 border border-yellow-500/20 rounded-xl"></div>
-                      <div className="text-5xl mb-4">{getDailyTalisman(name || 'User', new Date().toISOString().split('T')[0]).icon}</div>
-                      <div className="text-2xl font-serif-kr text-yellow-100 font-bold tracking-widest mb-1">{getDailyTalisman(name || 'User', new Date().toISOString().split('T')[0]).ko}</div>
-                      <div className="text-xs text-yellow-500 font-bold tracking-widest uppercase mb-1">{getDailyTalisman(name || 'User', new Date().toISOString().split('T')[0]).en}</div>
-                      <div className="text-[10px] text-zinc-400 text-center leading-tight">{getDailyTalisman(name || 'User', new Date().toISOString().split('T')[0]).desc}</div>
+                <div className="mt-6 space-y-6">
+                  {/* Unlocked Deep Romance & Wealth Timing Forecast */}
+                  <div className="bg-gradient-to-br from-zinc-900 via-black to-zinc-900 border border-fuchsia-500/40 rounded-2xl p-6 shadow-[0_0_30px_rgba(217,70,239,0.15)] text-left space-y-5">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-500/40 text-fuchsia-300 text-xs font-bold uppercase tracking-widest">
+                      <Sparkles size={13} /> VIP Daily Deep Forecast Unlocked
                     </div>
-                    <button onClick={handleDownloadImage} disabled={isDownloading} className="px-6 py-2.5 bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-500 border border-yellow-500/50 rounded-full font-bold flex items-center gap-2 transition-all shadow-[0_0_15px_rgba(234,179,8,0.2)] disabled:opacity-50">
-                      {isDownloading ? <Sparkles className="animate-spin" size={16} /> : <Download size={16} />}
-                      {t('download_amulet', lang)}
-                    </button>
-                    <p className="text-zinc-400 text-xs text-center mt-4 max-w-[200px]">
-                      {t('save_amulet', lang)}
-                    </p>
+                    <div className="space-y-4">
+                      <div className="bg-black/60 border border-rose-500/20 rounded-xl p-4">
+                        <h4 className="font-black text-rose-400 text-xs uppercase tracking-widest mb-1.5">
+                          💘 Deep Romance Destiny
+                        </h4>
+                        <p className="text-zinc-200 text-sm leading-relaxed">
+                          {result.score >= 80
+                            ? `Your Peach Blossom (도화) aura is radiating at ${result.score}% peak resonance today! Wear ${result.luckyColor} accents to trigger an effortless spark or meaningful message before 9 PM. Trust your intuition over overthinking.`
+                            : `Your romantic energy favors warmth and clear boundaries today. Avoid misreading delayed replies in the afternoon—your charm peaks in the evening when wearing ${result.luckyColor} tones.`}
+                        </p>
+                      </div>
+                      <div className="bg-black/60 border border-emerald-500/20 rounded-xl p-4">
+                        <h4 className="font-black text-emerald-400 text-xs uppercase tracking-widest mb-1.5">
+                          💰 Wealth &amp; Career Golden Window
+                        </h4>
+                        <p className="text-zinc-200 text-sm leading-relaxed">
+                          {`Your prime productivity and financial luck window opens between 2:00 PM and 5:00 PM local time. Keep ${result.luckyItem} close as your tactile focus anchor—pitch bold ideas during this window and skip impulsive late-night spending.`}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Bonus Downloadable Lucky Lock-Screen Amulet */}
+                  <div className="border border-yellow-500/30 rounded-2xl p-6 bg-black relative overflow-hidden shadow-[0_0_40px_rgba(234,179,8,0.2)]">
+                    <div className="relative z-10 flex flex-col items-center">
+                      <h3 className="text-yellow-400 font-bold tracking-widest text-sm mb-4 uppercase">{t('exclusive_amulet', lang)}</h3>
+                      <div id="daily-talisman-card" className="w-48 h-64 bg-zinc-900 rounded-2xl flex flex-col items-center justify-center p-4 border border-yellow-500/50 mb-4 shadow-xl relative overflow-hidden">
+                        <div className="absolute top-2 left-2 right-2 bottom-2 border border-yellow-500/20 rounded-xl"></div>
+                        <div className="text-5xl mb-4">{getDailyTalisman(name || 'User', new Date().toISOString().split('T')[0]).icon}</div>
+                        <div className="text-2xl font-serif-kr text-yellow-100 font-bold tracking-widest mb-1">{getDailyTalisman(name || 'User', new Date().toISOString().split('T')[0]).ko}</div>
+                        <div className="text-xs text-yellow-500 font-bold tracking-widest uppercase mb-1">{getDailyTalisman(name || 'User', new Date().toISOString().split('T')[0]).en}</div>
+                        <div className="text-[10px] text-zinc-400 text-center leading-tight">{getDailyTalisman(name || 'User', new Date().toISOString().split('T')[0]).desc}</div>
+                      </div>
+                      <button onClick={handleDownloadImage} disabled={isDownloading} className="px-6 py-2.5 bg-yellow-500/20 hover:bg-yellow-500/40 text-yellow-500 border border-yellow-500/50 rounded-full font-bold flex items-center gap-2 transition-all shadow-[0_0_15px_rgba(234,179,8,0.2)] disabled:opacity-50">
+                        {isDownloading ? <Sparkles className="animate-spin" size={16} /> : <Download size={16} />}
+                        {t('download_amulet', lang)}
+                      </button>
+                      <p className="text-zinc-400 text-xs text-center mt-4 max-w-[200px]">
+                        {t('save_amulet', lang)}
+                      </p>
+                    </div>
                   </div>
                 </div>
               ) : (
