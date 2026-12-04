@@ -1,88 +1,5 @@
 [
   {
-    "slug": "txt-soobin-personal-color-analysis-en",
-    "type": "BEAUTY",
-    "idol": "TXT Soobin",
-    "title": "The Golden Boy-Next-Door: Unlocking TXT Soobin's Spring Warm Glow",
-    "hook": "Choi Soobin is the quintessential textbook embodiment of Spring Warm (Light). Rather than being swallowed by heavy, high-contrast winters or dusty autumns, Soobin's translucent ski...",
-    "date": "2026-11-04",
-    "tags": [
-      "Personal Color",
-      "K-Beauty",
-      "Makeup",
-      "TXT",
-      "Soobin",
-      "Spring Warm"
-    ],
-    "callToAction": "Get Your Cheongdam K-Beauty Tone Scan at thekoracle.com (Code: KVIBE777)",
-    "socialFormat": "1080x1350 (IG Carousel)",
-    "slides": [
-      {
-        "slide": 1,
-        "type": "COVER",
-        "headline": "The Golden Boy-Next-Door: Unlocking TXT Soobin's Spring Warm Glow",
-        "badge": "K-BEAUTY PERSONAL COLOR"
-      },
-      {
-        "slide": 2,
-        "type": "ANALYSIS",
-        "text": "Choi Soobin is the quintessential textbook embodiment of Spring Warm (Light). Rather than being swallowed by heavy, high-contrast winters or dusty autumns, Soobin's translucent ski..."
-      },
-      {
-        "slide": 3,
-        "type": "VERDICT",
-        "text": "Best vs Worst Styling Palette"
-      },
-      {
-        "slide": 4,
-        "type": "CTA",
-        "text": "Link in Bio: thekoracle.com",
-        "promoCode": "KVIBE777 (YesStyle)"
-      }
-    ]
-  },
-  {
-    "slug": "txt-soobin-saju-analysis-destiny-leadership-en",
-    "type": "SAJU",
-    "idol": "Kpop Astrology Four Pillars of Destiny",
-    "title": "TXT Soobin Saju Analysis: Destiny, Leadership, and Hidden Cosmic Energy",
-    "hook": "Explore the Four Pillars of Destiny for TXT leader Soobin. Unveil his Im Water Day Master, gentle leadership power, and artistic fortune through the K-Oracle ancient system....",
-    "date": "2026-09-10",
-    "tags": [
-      "TXT",
-      "Soobin",
-      "Saju Analysis",
-      "Kpop Astrology",
-      "Four Pillars of Destiny"
-    ],
-    "callToAction": "Check Your Cosmic Compatibility with Idol at thekoracle.com",
-    "socialFormat": "1080x1350 (IG Carousel)",
-    "slides": [
-      {
-        "slide": 1,
-        "type": "COVER",
-        "headline": "TXT Soobin Saju Analysis: Destiny, Leadership, and Hidden Cosmic Energy",
-        "badge": "KOREAN ASTROLOGY (SAJU)"
-      },
-      {
-        "slide": 2,
-        "type": "ANALYSIS",
-        "text": "Explore the Four Pillars of Destiny for TXT leader Soobin. Unveil his Im Water Day Master, gentle leadership power, and artistic fortune through the K-Oracle ancient system...."
-      },
-      {
-        "slide": 3,
-        "type": "VERDICT",
-        "text": "Four Pillars & Daewoon 10-Year Flow"
-      },
-      {
-        "slide": 4,
-        "type": "CTA",
-        "text": "Link in Bio: thekoracle.com",
-        "promoCode": "KVIBE777 (YesStyle)"
-      }
-    ]
-  },
-  {
     "slug": "txt-taehyun-personal-color-analysis-en",
     "type": "BEAUTY",
     "idol": "TXT Taehyun",
@@ -362,6 +279,48 @@
         "slide": 3,
         "type": "VERDICT",
         "text": "Four Pillars & Daewoon 10-Year Flow"
+      },
+      {
+        "slide": 4,
+        "type": "CTA",
+        "text": "Link in Bio: thekoracle.com",
+        "promoCode": "KVIBE777 (YesStyle)"
+      }
+    ]
+  },
+  {
+    "slug": "wayv-ten-personal-color-analysis-en",
+    "type": "BEAUTY",
+    "idol": "WayV Ten",
+    "title": "Unlocking Ten from WayV Soft Grace of Summer Cool Personal Color",
+    "hook": "- Official Personal Color: Summer Cool (여름 쿨톤) - specifically leaning toward Soft/Muted Summer.\n- Best Colors: Dusty rose, soft lavender, misty blue, cool slate gray, and powder pi...",
+    "date": "2026-12-04",
+    "tags": [
+      "Personal Color",
+      "K-Beauty",
+      "Makeup",
+      "WayV",
+      "Ten",
+      "Summer Cool"
+    ],
+    "callToAction": "Get Your Cheongdam K-Beauty Tone Scan at thekoracle.com (Code: KVIBE777)",
+    "socialFormat": "1080x1350 (IG Carousel)",
+    "slides": [
+      {
+        "slide": 1,
+        "type": "COVER",
+        "headline": "Unlocking Ten from WayV Soft Grace of Summer Cool Personal Color",
+        "badge": "K-BEAUTY PERSONAL COLOR"
+      },
+      {
+        "slide": 2,
+        "type": "ANALYSIS",
+        "text": "- Official Personal Color: Summer Cool (여름 쿨톤) - specifically leaning toward Soft/Muted Summer.\n- Best Colors: Dusty rose, soft lavender, misty blue, cool slate gray, and powder pi..."
+      },
+      {
+        "slide": 3,
+        "type": "VERDICT",
+        "text": "Best vs Worst Styling Palette"
       },
       {
         "slide": 4,
@@ -768,6 +727,47 @@
         "slide": 2,
         "type": "ANALYSIS",
         "text": "Sung Hanbin was born under the Yin Earth (Gi Earth) Day Master, representing rich, fertile soil that quietly nurtures everything around it. His Four Pillars reveal an exceptional s..."
+      },
+      {
+        "slide": 3,
+        "type": "VERDICT",
+        "text": "Four Pillars & Daewoon 10-Year Flow"
+      },
+      {
+        "slide": 4,
+        "type": "CTA",
+        "text": "Link in Bio: thekoracle.com",
+        "promoCode": "KVIBE777 (YesStyle)"
+      }
+    ]
+  },
+  {
+    "slug": "zerobaseone-taerae-saju-analysis-en",
+    "type": "SAJU",
+    "idol": "ZEROBASEONE Taerae",
+    "title": "The Golden Voice of ZEROBASEONE Exploring Kim Taeraes Saju Destiny",
+    "hook": "ZEROBASEONE powerhouse vocalist Kim Taerae is blessed with a radiant, expressive chart that naturally commands attention and touches the hearts of millions. His Saju reveals a rare...",
+    "date": "2026-12-04",
+    "tags": [
+      "Saju",
+      "Korean Astrology",
+      "Four Pillars of Destiny",
+      "ZEROBASEONE",
+      "Taerae"
+    ],
+    "callToAction": "Check Your Cosmic Compatibility with Idol at thekoracle.com",
+    "socialFormat": "1080x1350 (IG Carousel)",
+    "slides": [
+      {
+        "slide": 1,
+        "type": "COVER",
+        "headline": "The Golden Voice of ZEROBASEONE Exploring Kim Taeraes Saju Destiny",
+        "badge": "KOREAN ASTROLOGY (SAJU)"
+      },
+      {
+        "slide": 2,
+        "type": "ANALYSIS",
+        "text": "ZEROBASEONE powerhouse vocalist Kim Taerae is blessed with a radiant, expressive chart that naturally commands attention and touches the hearts of millions. His Saju reveals a rare..."
       },
       {
         "slide": 3,
