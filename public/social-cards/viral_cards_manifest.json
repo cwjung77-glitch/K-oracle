@@ -1,88 +1,5 @@
 [
   {
-    "slug": "txt-taehyun-personal-color-analysis-en",
-    "type": "BEAUTY",
-    "idol": "TXT Taehyun",
-    "title": "TXT Taehyun's Radiance Unlocked: A Deep Dive into His Spring Warm Personal Color",
-    "hook": "TXT Taehyun is a Spring Warm (봄 웜톤). This means his complexion thrives in bright, clear, and warm tones like coral, peach, light greens, ivory, and vibrant blues. These colors enha...",
-    "date": "2026-11-23",
-    "tags": [
-      "Personal Color",
-      "K-Beauty",
-      "Makeup",
-      "TXT",
-      "Taehyun",
-      "Spring Warm"
-    ],
-    "callToAction": "Get Your Cheongdam K-Beauty Tone Scan at thekoracle.com (Code: KVIBE777)",
-    "socialFormat": "1080x1350 (IG Carousel)",
-    "slides": [
-      {
-        "slide": 1,
-        "type": "COVER",
-        "headline": "TXT Taehyun's Radiance Unlocked: A Deep Dive into His Spring Warm Personal Color",
-        "badge": "K-BEAUTY PERSONAL COLOR"
-      },
-      {
-        "slide": 2,
-        "type": "ANALYSIS",
-        "text": "TXT Taehyun is a Spring Warm (봄 웜톤). This means his complexion thrives in bright, clear, and warm tones like coral, peach, light greens, ivory, and vibrant blues. These colors enha..."
-      },
-      {
-        "slide": 3,
-        "type": "VERDICT",
-        "text": "Best vs Worst Styling Palette"
-      },
-      {
-        "slide": 4,
-        "type": "CTA",
-        "text": "Link in Bio: thekoracle.com",
-        "promoCode": "KVIBE777 (YesStyle)"
-      }
-    ]
-  },
-  {
-    "slug": "txt-taehyun-saju-analysis-en",
-    "type": "SAJU",
-    "idol": "K-Pop Destiny Four Pillars of Destiny",
-    "title": "Saju Analysis of TXT Taehyun: The Flame of Passion and Intellectual Mastery",
-    "hook": "> 🔮 New to Korean Astrology? If terms like *Day Master* or *Ten Gods* sound confusing, don't worry! Read our [Ultimate Guide to Korean Saju (Four Pillars of Destiny)](/blog/what-i...",
-    "date": "2026-09-10",
-    "tags": [
-      "TXT",
-      "Taehyun",
-      "Saju Analysis",
-      "K-Pop Destiny",
-      "Four Pillars of Destiny"
-    ],
-    "callToAction": "Check Your Cosmic Compatibility with Idol at thekoracle.com",
-    "socialFormat": "1080x1350 (IG Carousel)",
-    "slides": [
-      {
-        "slide": 1,
-        "type": "COVER",
-        "headline": "Saju Analysis of TXT Taehyun: The Flame of Passion and Intellectual Mastery",
-        "badge": "KOREAN ASTROLOGY (SAJU)"
-      },
-      {
-        "slide": 2,
-        "type": "ANALYSIS",
-        "text": "> 🔮 New to Korean Astrology? If terms like *Day Master* or *Ten Gods* sound confusing, don't worry! Read our [Ultimate Guide to Korean Saju (Four Pillars of Destiny)](/blog/what-i..."
-      },
-      {
-        "slide": 3,
-        "type": "VERDICT",
-        "text": "Four Pillars & Daewoon 10-Year Flow"
-      },
-      {
-        "slide": 4,
-        "type": "CTA",
-        "text": "Link in Bio: thekoracle.com",
-        "promoCode": "KVIBE777 (YesStyle)"
-      }
-    ]
-  },
-  {
     "slug": "txt-yeonjun-personal-color-analysis-en",
     "type": "BEAUTY",
     "idol": "TXT Yeonjun",
@@ -372,6 +289,48 @@
     ]
   },
   {
+    "slug": "wayv-winwin-personal-color-analysis-en",
+    "type": "BEAUTY",
+    "idol": "WayV Winwin",
+    "title": "Unlocking Winwins K-Beauty Secrets The Power of Summer Cool",
+    "hook": "WayV Winwin is an officially diagnosed Summer Cool (여름 쿨톤). This means his skin possesses cool undertones and thrives in soft, muted, and powdery pastel palettes rather than heavy,...",
+    "date": "2026-12-05",
+    "tags": [
+      "Personal Color",
+      "K-Beauty",
+      "Makeup",
+      "WayV",
+      "Winwin",
+      "Summer Cool"
+    ],
+    "callToAction": "Get Your Cheongdam K-Beauty Tone Scan at thekoracle.com (Code: KVIBE777)",
+    "socialFormat": "1080x1350 (IG Carousel)",
+    "slides": [
+      {
+        "slide": 1,
+        "type": "COVER",
+        "headline": "Unlocking Winwins K-Beauty Secrets The Power of Summer Cool",
+        "badge": "K-BEAUTY PERSONAL COLOR"
+      },
+      {
+        "slide": 2,
+        "type": "ANALYSIS",
+        "text": "WayV Winwin is an officially diagnosed Summer Cool (여름 쿨톤). This means his skin possesses cool undertones and thrives in soft, muted, and powdery pastel palettes rather than heavy,..."
+      },
+      {
+        "slide": 3,
+        "type": "VERDICT",
+        "text": "Best vs Worst Styling Palette"
+      },
+      {
+        "slide": 4,
+        "type": "CTA",
+        "text": "Link in Bio: thekoracle.com",
+        "promoCode": "KVIBE777 (YesStyle)"
+      }
+    ]
+  },
+  {
     "slug": "wayv-winwin-saju-analysis-en",
     "type": "SAJU",
     "idol": "WayV Winwin",
@@ -521,6 +480,47 @@
         "slide": 2,
         "type": "ANALYSIS",
         "text": "Korean Saju (사주)—the Four Pillars of Destiny—is an ancient Eastern system that decodes your core personality, hidden talents, and life trajectory using four exact details: your bir..."
+      },
+      {
+        "slide": 3,
+        "type": "VERDICT",
+        "text": "Four Pillars & Daewoon 10-Year Flow"
+      },
+      {
+        "slide": 4,
+        "type": "CTA",
+        "text": "Link in Bio: thekoracle.com",
+        "promoCode": "KVIBE777 (YesStyle)"
+      }
+    ]
+  },
+  {
+    "slug": "zerobaseone-gunwook-saju-analysis-en",
+    "type": "SAJU",
+    "idol": "ZEROBASEONE Gunwook",
+    "title": "The Unstoppable Fire and Iron: A Saju Destiny Analysis of ZEROBASEONE Gunwook",
+    "hook": "ZEROBASEONE's powerhouse all-rounder, Gunwook (born January 10, 2005), possesses a Saju chart defined by a potent blend of resolute metal and burning warmth. His destiny is wired f...",
+    "date": "2026-12-05",
+    "tags": [
+      "Saju",
+      "Korean Astrology",
+      "Four Pillars of Destiny",
+      "ZEROBASEONE",
+      "Gunwook"
+    ],
+    "callToAction": "Check Your Cosmic Compatibility with Idol at thekoracle.com",
+    "socialFormat": "1080x1350 (IG Carousel)",
+    "slides": [
+      {
+        "slide": 1,
+        "type": "COVER",
+        "headline": "The Unstoppable Fire and Iron: A Saju Destiny Analysis of ZEROBASEONE Gunwook",
+        "badge": "KOREAN ASTROLOGY (SAJU)"
+      },
+      {
+        "slide": 2,
+        "type": "ANALYSIS",
+        "text": "ZEROBASEONE's powerhouse all-rounder, Gunwook (born January 10, 2005), possesses a Saju chart defined by a potent blend of resolute metal and burning warmth. His destiny is wired f..."
       },
       {
         "slide": 3,
