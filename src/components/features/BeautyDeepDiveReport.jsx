@@ -146,7 +146,13 @@ export default function BeautyDeepDiveReport({ lang = "en" }) {
     const isWarm = userTone.toUpperCase().includes('WARM') || userTone.toUpperCase().includes('SPRING') || userTone.toUpperCase().includes('AUTUMN');
     let answer = '';
 
-    if (qLower.includes('lip') || qLower.includes('틴트') || qLower.includes('립')) {
+    // v33 Human CS Escalation Safety Guard (billing/refund/cancel/error never handled by AI)
+    const CS_ESCALATION_REGEX = /(refund|cancel|billing|payment|charged|receipt|invoice|gumroad|support|human|error|bug|broken|환불|결제|취소|영수증|오류|에러|고객센터|상담원)/i;
+    if (CS_ESCALATION_REGEX.test(q)) {
+      answer = lang === 'ko'
+        ? '결제, 환불, 취소 및 기술 오류 문의는 AI가 아닌 K-Oracle 전담 운영팀이 직접 처리합니다. 이메일(koraclesupport@gmail.com)로 결제 영수증과 함께 연락주시면 영업일 기준 24시간 내에 신속히 안내해 드립니다.'
+        : 'Billing, refund, cancellation, and technical error requests are handled directly by our human support team — never by AI. Please email koraclesupport@gmail.com with your Gumroad receipt and our team will assist you within 24 business hours.';
+    } else if (qLower.includes('lip') || qLower.includes('틴트') || qLower.includes('립')) {
       answer = isWarm
         ? `For your ${userTone} profile, avoid blue-based fuchsias. Layer a sheer peach-beige base across the lip line and tap aglazed coral-fig or terracotta-rose tint (like Rom&nd Juicy Lasting Tint #09 Litchi Coral or #23 Nucadamia) at the inner center.`
         : `For your ${userTone} profile, avoid orange or warm brick shades. Apply a cool mauve-rose blur base and layer a high-gloss berry or plum tint (like Rom&nd #25 Bare Grape or Clio #04 Plum Noir) in the center for instant skin brightening.`;

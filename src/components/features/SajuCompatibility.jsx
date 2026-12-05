@@ -2,7 +2,7 @@
 import { idolsDB } from '../../data/idols';
 import { getSajuFromDate } from '../../utils/zodiac';
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import { Heart, Sparkles, RefreshCw, Star, Download, Share2, Crown, Trophy, Target, Search, Lock, Palette, Compass } from 'lucide-react';
+import { Heart, Sparkles, RefreshCw, Star, Download, Share2, Trophy, Target, Search, Lock, BookmarkPlus, Trash2, Compass, Image as ImageIcon } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import HolographicTalismanCard from '../ui/HolographicTalismanCard';
 
@@ -16,7 +16,7 @@ function extractElementFromStem(stemStr = '') {
 }
 
 function computePairCompatibility(userDob, userSaju, targetName, targetDob) {
-  const targetSaju = getSajuFromDate(targetDob);
+  const targetSaju = getSajuFromDate(targetDob, '12:00', { useTrueSolarTime: false, useYajasi: true });
   const elements = ['Wood', 'Fire', 'Earth', 'Metal', 'Water'];
 
   let myElem = userSaju ? extractElementFromStem(userSaju.day.stem) : 'Fire';
@@ -52,19 +52,11 @@ function computePairCompatibility(userDob, userSaju, targetName, targetDob) {
     relationship = 'Magnetic Polarity';
   }
 
-  // Factor in Day Branch harmony bonus from real Manseryeok
   const combinedHash = Math.abs(userHash ^ idolHash);
-  const variance = (combinedHash % 11) - 4; // -4 to +6
+  const variance = (combinedHash % 11) - 4;
   const score = Math.min(99, Math.max(62, baseScore + variance));
 
-  return {
-    score,
-    relationship,
-    myElem,
-    theirElem,
-    targetSaju,
-    combinedHash,
-  };
+  return { score, relationship, myElem, theirElem, targetSaju, combinedHash };
 }
 
 export default function SajuCompatibility({ onUnlockPremium }) {
@@ -78,9 +70,11 @@ export default function SajuCompatibility({ onUnlockPremium }) {
   const [timeUnknown, setTimeUnknown] = useState(false);
   const [gender, setGender] = useState('female');
 
-  const [showRequestIdol, setShowRequestIdol] = useState(false);
-  const [requestName, setRequestName] = useState('');
-  const [requestStatus, setRequestStatus] = useState('');
+  // Benchmarked from /v23/ & /v33/: Manseryeok Precision Controls + Oracle Voice Persona + Multi-Profile Local Archive
+  const [useTrueSolarTime, setUseTrueSolarTime] = useState(true);
+  const [useYajasi, setUseYajasi] = useState(true);
+  const [persona, setPersona] = useState('royal');
+  const [savedProfiles, setSavedProfiles] = useState([]);
 
   const [matchType, setMatchType] = useState('idol');
   const [customName, setCustomName] = useState('');
@@ -96,12 +90,18 @@ export default function SajuCompatibility({ onUnlockPremium }) {
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const savedName = localStorage.getItem('userName') || '';
-      const savedDob = localStorage.getItem('userDob') || '';
-      setUserName(savedName);
-      setDob(savedDob);
+      setUserName(localStorage.getItem('userName') || '');
+      setDob(localStorage.getItem('userDob') || '');
       setTime(localStorage.getItem('userTime') || '12:00');
       setGender(localStorage.getItem('userGender') || 'female');
+      setUseTrueSolarTime(localStorage.getItem('useTrueSolarTime') !== 'false');
+      setUseYajasi(localStorage.getItem('useYajasi') !== 'false');
+      setPersona(localStorage.getItem('oraclePersona') || 'royal');
+
+      try {
+        const stored = JSON.parse(localStorage.getItem('kOracleProfiles') || '[]');
+        if (Array.isArray(stored)) setSavedProfiles(stored);
+      } catch (e) {}
 
       const params = new URLSearchParams(window.location.search);
       const partnerName = params.get('partnerName');
@@ -134,6 +134,41 @@ export default function SajuCompatibility({ onUnlockPremium }) {
     if (userName) localStorage.setItem('userName', userName);
   }, [dob, userName]);
 
+  const handleSaveProfile = () => {
+    if (!userName.trim() || !dob) {
+      alert('Enter a name and birth date first to save to your Cosmic Archive.');
+      return;
+    }
+    const newProfile = {
+      id: `${userName.trim()}_${dob}`,
+      name: userName.trim(),
+      dob,
+      time: timeUnknown ? 'Unknown' : time,
+      gender,
+    };
+    const updated = [newProfile, ...savedProfiles.filter((p) => p.id !== newProfile.id)].slice(0, 8);
+    setSavedProfiles(updated);
+    localStorage.setItem('kOracleProfiles', JSON.stringify(updated));
+  };
+
+  const handleLoadProfile = (profile) => {
+    setUserName(profile.name);
+    setDob(profile.dob);
+    if (profile.time === 'Unknown') {
+      setTimeUnknown(true);
+    } else {
+      setTimeUnknown(false);
+      setTime(profile.time || '12:00');
+    }
+    setGender(profile.gender || 'female');
+  };
+
+  const handleDeleteProfile = (id) => {
+    const updated = savedProfiles.filter((p) => p.id !== id);
+    setSavedProfiles(updated);
+    localStorage.setItem('kOracleProfiles', JSON.stringify(updated));
+  };
+
   const filteredIdols = useMemo(() => {
     if (!searchQuery) return idolsDB.slice(0, 8);
     return idolsDB.filter((idol) => idol.name.toLowerCase().includes(searchQuery.toLowerCase())).slice(0, 8);
@@ -148,15 +183,17 @@ export default function SajuCompatibility({ onUnlockPremium }) {
   }, []);
 
   const [isDownloading, setIsDownloading] = useState(false);
-  const handleDownloadImage = async () => {
-    const card = document.getElementById('ig-story-card');
+  const [isDownloadingSquare, setIsDownloadingSquare] = useState(false);
+
+  const exportCardById = async (elementId, filename, bgHex, setBusy) => {
+    const card = document.getElementById(elementId);
     if (!card) return;
-    setIsDownloading(true);
+    setBusy(true);
     try {
       const dataUrl = await toPng(card, {
         cacheBust: true,
         pixelRatio: 2,
-        backgroundColor: '#09090b',
+        backgroundColor: bgHex,
         style: { transform: 'scale(1)', transformOrigin: 'top left' },
       });
       const res = await fetch('/api/download-image', {
@@ -169,7 +206,7 @@ export default function SajuCompatibility({ onUnlockPremium }) {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `k-oracle-saju-${(userName || 'match').replace(/\s+/g, '-')}-match.jpg`;
+      a.download = filename;
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
@@ -177,19 +214,15 @@ export default function SajuCompatibility({ onUnlockPremium }) {
       console.error(err);
       alert("Failed to download image. Try again.");
     } finally {
-      setIsDownloading(false);
+      setBusy(false);
     }
   };
 
-  const handleRequestIdol = () => {
-    if (!requestName) return;
-    setRequestStatus(`Thanks! We will add ${requestName} to our DB soon.`);
-    setTimeout(() => {
-      setRequestStatus('');
-      setShowRequestIdol(false);
-      setRequestName('');
-    }, 3000);
-  };
+  const handleDownloadImage = () =>
+    exportCardById('ig-story-card', `k-oracle-story-${(userName || 'match').replace(/\s+/g, '-')}.jpg`, '#09090b', setIsDownloading);
+
+  const handleDownloadSquareFolio = () =>
+    exportCardById('square-folio-card', `k-oracle-myeongsik-${(userName || 'folio').replace(/\s+/g, '-')}.jpg`, '#FAF4E8', setIsDownloadingSquare);
 
   const runCompatibilityForTarget = (targetObj, isInstantSwitch = false) => {
     const effectiveName = userName || 'VIP Explorer';
@@ -204,16 +237,18 @@ export default function SajuCompatibility({ onUnlockPremium }) {
     localStorage.setItem('userTime', timeUnknown ? 'Unknown' : time);
     localStorage.setItem('userGender', gender);
     localStorage.setItem('userName', effectiveName);
+    localStorage.setItem('useTrueSolarTime', String(useTrueSolarTime));
+    localStorage.setItem('useYajasi', String(useYajasi));
+    localStorage.setItem('oraclePersona', persona);
 
     const targetName = targetObj.name;
     const targetDob = targetObj.dob;
     localStorage.setItem('idolName', targetName);
 
-    const userSaju = getSajuFromDate(dob);
+    const userSaju = getSajuFromDate(dob, timeUnknown ? 'Unknown' : time, { useTrueSolarTime, useYajasi });
     const pair = computePairCompatibility(dob, userSaju, targetName, targetDob);
     const { score, relationship, myElem, theirElem, targetSaju, combinedHash } = pair;
 
-    // Group Chemistry Leaderboard Calculation
     const targetGroup = targetName.match(/\((.*?)\)/)?.[1] || '';
     let groupLeaderboard = [];
     if (matchType === 'idol' && targetGroup) {
@@ -261,19 +296,15 @@ export default function SajuCompatibility({ onUnlockPremium }) {
       { text: '찰떡궁합', en: 'Perfect Match', desc: 'Fitting together like puzzle pieces', tier: 'high' },
       { text: '비익연리', en: 'Twin Flames', desc: 'Two souls sharing one destiny', tier: 'high' },
       { text: '월하빙인', en: 'Red Thread', desc: 'Bound by the invisible thread of fate', tier: 'high' },
-      { text: '연분천정', en: 'Heaven Sent', desc: 'A connection blessed by the heavens', tier: 'high' },
-      { text: '쌍방구원', en: 'Mutual Salvation', desc: 'Saving each other through your bond', tier: 'high' },
       { text: '이심전심', en: 'Telepathy', desc: 'Understanding without speaking', tier: 'mid' },
       { text: '환상호흡', en: 'Dream Team', desc: 'Perfect synergy in everything you do', tier: 'mid' },
-      { text: '덕통사고', en: 'Instant Crush', desc: 'A sudden, overpowering connection', tier: 'mid' },
       { text: '상호보완', en: 'Mutual Synergy', desc: 'Balancing each other flawlessly', tier: 'mid' },
       { text: '전생인연', en: 'Past Life', desc: 'Lovers or best friends in a past life', tier: 'mid' },
       { text: '음양조화', en: 'Yin & Yang', desc: 'Perfect elemental balance', tier: 'mid' },
       { text: '자석끌림', en: 'Magnetic', desc: 'Opposites attracting fiercely', tier: 'mid' },
-      { text: '꽃길만걷', en: 'Flower Path', desc: 'Only beautiful days ahead together', tier: 'mid' },
+      { text: '일취월장', en: 'Growing Together', desc: 'Inspiring each other to evolve', tier: 'low' },
       { text: '덕질만렙', en: 'Max Devotion', desc: 'Unwavering loyalty and admiration', tier: 'low' },
       { text: '광클성공', en: 'Perfect Timing', desc: 'Meeting at the right cosmic moment', tier: 'low' },
-      { text: '일취월장', en: 'Growing Together', desc: 'Inspiring each other to evolve', tier: 'low' },
       { text: '평안무사', en: 'Peaceful', desc: 'A calm relationship free of drama', tier: 'low' },
     ];
 
@@ -298,11 +329,8 @@ export default function SajuCompatibility({ onUnlockPremium }) {
       setLoading(false);
     };
 
-    if (isInstantSwitch) {
-      applyResult();
-    } else {
-      setTimeout(applyResult, 1200);
-    }
+    if (isInstantSwitch) applyResult();
+    else setTimeout(applyResult, 1100);
   };
 
   const handleMatch = () => {
@@ -342,13 +370,7 @@ export default function SajuCompatibility({ onUnlockPremium }) {
     const g = group.toUpperCase();
     if (g.includes('BTS')) return { bg: 'from-purple-500/20 to-fuchsia-500/20', border: 'border-purple-500/30', text: 'text-purple-400' };
     if (g.includes('BLACKPINK')) return { bg: 'from-pink-500/20 to-rose-500/20', border: 'border-pink-500/30', text: 'text-pink-400' };
-    if (g.includes('TWICE')) return { bg: 'from-orange-400/20 to-pink-400/20', border: 'border-orange-400/30', text: 'text-orange-400' };
-    if (g.includes('STRAY KIDS')) return { bg: 'from-red-500/20 to-rose-500/20', border: 'border-red-500/30', text: 'text-red-400' };
     if (g.includes('SEVENTEEN')) return { bg: 'from-rose-400/20 to-blue-400/20', border: 'border-rose-400/30', text: 'text-rose-400' };
-    if (g.includes('AESPA')) return { bg: 'from-indigo-500/20 to-purple-500/20', border: 'border-indigo-500/30', text: 'text-indigo-400' };
-    if (g.includes('NEWJEANS')) return { bg: 'from-blue-500/20 to-cyan-500/20', border: 'border-blue-500/30', text: 'text-blue-400' };
-    if (g.includes('ENHYPEN')) return { bg: 'from-red-600/20 to-orange-600/20', border: 'border-red-600/30', text: 'text-red-500' };
-    if (g.includes('TXT') || g.includes('TOMORROW X TOGETHER')) return { bg: 'from-cyan-400/20 to-blue-400/20', border: 'border-cyan-400/30', text: 'text-cyan-400' };
     if (g.includes('NCT') || g.includes('WAYV')) return { bg: 'from-green-500/20 to-emerald-500/20', border: 'border-green-500/30', text: 'text-green-400' };
     if (g.includes('ATEEZ')) return { bg: 'from-amber-500/20 to-orange-600/20', border: 'border-amber-500/30', text: 'text-amber-400' };
     return { bg: 'from-pink-500/20 to-orange-500/20', border: 'border-pink-500/30', text: 'text-pink-400' };
@@ -360,20 +382,15 @@ export default function SajuCompatibility({ onUnlockPremium }) {
 
   return (
     <div className="w-full max-w-4xl mx-auto glass-panel rounded-3xl p-6 sm:p-8 md:p-10 relative mt-8">
-      <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full blur-[80px]"></div>
-        <div className="absolute bottom-0 left-0 w-64 h-64 bg-zinc-500/10 rounded-full blur-[80px]"></div>
-      </div>
-
       <div className="relative z-10">
         <div className="text-center mb-8">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 text-zinc-300 text-sm font-bold border border-zinc-700/50 mb-4">
-            <Sparkles size={16} /> K-Destiny Manseryeok Matrix
+            <Compass size={16} className="text-yellow-400" /> Korean Manseryeok Precision Engine
           </div>
           <h2 className="text-4xl font-black tracking-tight">
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-500 drop-shadow-md">Saju Compatibility</span>
           </h2>
-          <p className="text-zinc-400 mt-2">Decode your authentic Korean Four Pillars synergy &amp; full group bias ranking.</p>
+          <p className="text-zinc-400 mt-2">Decode your authentic Four Pillars synergy, 1:1 Joseon Myeongsik card &amp; full group ranking.</p>
         </div>
 
         {loading ? (
@@ -381,20 +398,60 @@ export default function SajuCompatibility({ onUnlockPremium }) {
             <div className="relative w-32 h-32 flex items-center justify-center">
               <div className="absolute inset-0 border-t-2 border-l-2 border-violet-500 rounded-full animate-spin"></div>
               <div className="absolute inset-2 border-b-2 border-r-2 border-fuchsia-500 rounded-full animate-[spin_2s_linear_reverse]"></div>
-              <div className="absolute inset-4 border-t-2 border-pink-500 rounded-full animate-[spin_1.5s_linear]"></div>
               <Sparkles size={24} className="text-white animate-pulse" />
             </div>
             <div className="text-center">
               <h3 className="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-pink-400 mb-2 animate-pulse">Calculating Manseryeok Pillars...</h3>
-              <p className="text-zinc-400 text-sm tracking-widest uppercase">Aligning Heavenly Stems &amp; Earthly Branches</p>
+              <p className="text-zinc-400 text-sm tracking-widest uppercase">Applying 24 Solar Terms &amp; True Solar Time</p>
             </div>
           </div>
         ) : step === 1 ? (
-          <div className="space-y-8 animate-in fade-in duration-500">
+          <div className="space-y-6 animate-in fade-in duration-500">
+            {/* NEW FEATURE (/v23/ Stage 9): Multi-Profile Cosmic Archive (서고 보관함) */}
+            {savedProfiles.length > 0 && (
+              <div className="bg-black/50 border border-white/10 rounded-2xl p-4 text-left">
+                <div className="text-[11px] font-bold uppercase tracking-widest text-yellow-400 mb-2.5 flex items-center gap-1.5">
+                  <BookmarkPlus size={14} /> Cosmic Profile Archive (서고 보관함 • Click to Load)
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {savedProfiles.map((p) => (
+                    <div key={p.id} className="inline-flex items-center gap-1.5 bg-zinc-900 border border-white/10 rounded-full pl-3 pr-1.5 py-1 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => handleLoadProfile(p)}
+                        className="font-bold text-zinc-200 hover:text-yellow-400 transition-colors"
+                      >
+                        {p.name} <span className="text-zinc-500 font-mono">({p.dob})</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteProfile(p.id)}
+                        className="p-1 text-zinc-500 hover:text-red-400 transition-colors"
+                        aria-label={`Remove ${p.name}`}
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="flex flex-col md:flex-row items-stretch justify-center gap-6 relative">
-              <div className="flex-1 flex flex-col bg-black/40 border border-white/10 p-6 rounded-2xl relative overflow-hidden group text-left">
+              {/* Left Card: My Profile */}
+              <div className="flex-1 flex flex-col bg-black/40 border border-white/10 p-6 rounded-2xl relative overflow-hidden text-left">
                 <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-violet-500 to-fuchsia-500"></div>
-                <h3 className="text-xl font-black text-white mb-6 flex items-center gap-2"><Target size={20} className="text-violet-400" /> My Profile</h3>
+                <div className="flex items-center justify-between mb-5">
+                  <h3 className="text-xl font-black text-white flex items-center gap-2"><Target size={20} className="text-violet-400" /> My Profile</h3>
+                  <button
+                    type="button"
+                    onClick={handleSaveProfile}
+                    className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-violet-500/15 hover:bg-violet-500/30 text-violet-300 border border-violet-500/30 flex items-center gap-1 transition-colors"
+                  >
+                    <BookmarkPlus size={12} /> Save Profile
+                  </button>
+                </div>
+
                 <div className="space-y-4">
                   <div>
                     <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">Name</label>
@@ -407,16 +464,16 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                   <div>
                     <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">Birth Time</label>
                     <input type="time" value={time} onChange={(e) => setTime(e.target.value)} disabled={timeUnknown} className={`w-full bg-zinc-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-violet-500 transition-colors [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert ${timeUnknown ? 'opacity-40 cursor-not-allowed' : ''}`} />
-                    <label className="flex items-center gap-2 mt-2 cursor-pointer group">
+                    <label className="flex items-center gap-2 mt-2 cursor-pointer">
                       <input type="checkbox" checked={timeUnknown} onChange={(e) => setTimeUnknown(e.target.checked)} className="w-4 h-4 rounded border-zinc-600 bg-zinc-900 accent-violet-500 cursor-pointer" />
-                      <span className="text-zinc-400 text-xs group-hover:text-zinc-300 transition-colors">I don&apos;t know my birth time</span>
+                      <span className="text-zinc-400 text-xs">I don&apos;t know my birth time</span>
                     </label>
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">Gender</label>
                     <div className="grid grid-cols-2 gap-2">
-                      <button onClick={() => setGender('female')} className={`py-3 rounded-xl border font-bold text-sm transition-all ${gender === 'female' ? 'bg-violet-600/20 border-violet-500 text-violet-300' : 'bg-zinc-900 border-white/5 text-zinc-400'}`}>Female</button>
-                      <button onClick={() => setGender('male')} className={`py-3 rounded-xl border font-bold text-sm transition-all ${gender === 'male' ? 'bg-violet-600/20 border-violet-500 text-violet-300' : 'bg-zinc-900 border-white/5 text-zinc-400'}`}>Male</button>
+                      <button type="button" onClick={() => setGender('female')} className={`py-2.5 rounded-xl border font-bold text-sm transition-all ${gender === 'female' ? 'bg-violet-600/20 border-violet-500 text-violet-300' : 'bg-zinc-900 border-white/5 text-zinc-400'}`}>Female</button>
+                      <button type="button" onClick={() => setGender('male')} className={`py-2.5 rounded-xl border font-bold text-sm transition-all ${gender === 'male' ? 'bg-violet-600/20 border-violet-500 text-violet-300' : 'bg-zinc-900 border-white/5 text-zinc-400'}`}>Male</button>
                     </div>
                   </div>
                 </div>
@@ -428,13 +485,14 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                 </div>
               </div>
 
-              <div className="flex-1 flex flex-col bg-black/40 border border-white/10 p-6 rounded-2xl relative overflow-hidden group text-left">
+              {/* Right Card: Match With */}
+              <div className="flex-1 flex flex-col bg-black/40 border border-white/10 p-6 rounded-2xl relative overflow-hidden text-left">
                 <div className="absolute top-0 right-0 w-full h-1 bg-gradient-to-r from-pink-500 to-orange-500"></div>
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="text-xl font-black text-white flex items-center gap-2"><Star size={20} className="text-pink-400" /> Match With</h3>
                   <div className="flex bg-zinc-900 rounded-lg p-1">
-                    <button onClick={() => setMatchType('idol')} className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${matchType === 'idol' ? 'bg-zinc-700 text-white' : 'text-zinc-500'}`}>Idol</button>
-                    <button onClick={() => setMatchType('custom')} className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${matchType === 'custom' ? 'bg-zinc-700 text-white' : 'text-zinc-500'}`}>Custom</button>
+                    <button type="button" onClick={() => setMatchType('idol')} className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${matchType === 'idol' ? 'bg-zinc-700 text-white' : 'text-zinc-500'}`}>Idol</button>
+                    <button type="button" onClick={() => setMatchType('custom')} className={`px-3 py-1 text-xs font-bold rounded-md transition-all ${matchType === 'custom' ? 'bg-zinc-700 text-white' : 'text-zinc-500'}`}>Custom</button>
                   </div>
                 </div>
 
@@ -447,7 +505,7 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                       </div>
                       {isDropdownOpen && (
                         <div className="absolute top-full left-0 right-0 mt-2 bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden shadow-2xl z-50 max-h-60 overflow-y-auto">
-                          {filteredIdols.length > 0 ? filteredIdols.map((idol) => (
+                          {filteredIdols.map((idol) => (
                             <div key={idol.id} onMouseDown={(e) => { e.preventDefault(); setSelectedIdol(idol); setIsDropdownOpen(false); setSearchQuery(''); }} className="px-4 py-3 hover:bg-zinc-800 cursor-pointer flex justify-between items-center transition-colors border-b border-zinc-800/50 last:border-0">
                               <div className="flex items-center gap-3">
                                 <div className="w-8 h-8 rounded-full bg-gradient-to-br from-zinc-700 to-zinc-800 flex items-center justify-center text-xs font-bold border border-zinc-600">{idol.name.charAt(0)}</div>
@@ -458,27 +516,20 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                               </div>
                               {selectedIdol?.id === idol.id && <Heart size={14} className="text-pink-500 fill-pink-500" />}
                             </div>
-                          )) : (
-                            <div className="px-4 py-6 text-center">
-                              <div className="text-zinc-500 text-sm mb-2">Idol not found</div>
-                              <button onClick={() => { setShowRequestIdol(true); setIsDropdownOpen(false); }} className="text-pink-400 hover:text-pink-300 text-xs font-bold underline underline-offset-4">Request to add them!</button>
-                            </div>
-                          )}
+                          ))}
                         </div>
                       )}
                     </div>
                     <div className="flex-1 flex flex-col items-center justify-center bg-zinc-900/50 rounded-xl border border-dashed border-zinc-700 p-4 mt-2">
-                      {selectedIdol ? (
+                      {selectedIdol && (
                         <div className="text-center">
-                          <div className={`w-16 h-16 mx-auto rounded-full bg-gradient-to-br ${groupColors.bg} border ${groupColors.border} flex items-center justify-center mb-3 transition-colors duration-500`}>
-                            <Star size={24} className={`${groupColors.text} transition-colors duration-500`} />
+                          <div className={`w-16 h-16 mx-auto rounded-full bg-gradient-to-br ${groupColors.bg} border ${groupColors.border} flex items-center justify-center mb-3`}>
+                            <Star size={24} className={groupColors.text} />
                           </div>
                           <div className="text-xl font-black text-white mb-1">{selectedIdolName}</div>
-                          <div className={`text-sm font-bold ${groupColors.text} transition-colors duration-500`}>{selectedGroup}</div>
+                          <div className={`text-sm font-bold ${groupColors.text}`}>{selectedGroup}</div>
                           <div className="text-xs text-zinc-500 mt-1 font-mono">{selectedIdol.dob}</div>
                         </div>
-                      ) : (
-                        <div className="text-zinc-500 text-sm">Select an idol above</div>
                       )}
                     </div>
                   </div>
@@ -486,29 +537,73 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                   <div className="space-y-4">
                     <div>
                       <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">Their Name</label>
-                      <input type="text" value={customName} onChange={(e) => setCustomName(e.target.value)} className="w-full bg-zinc-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500 transition-colors" placeholder="e.g. Michael" />
+                      <input type="text" value={customName} onChange={(e) => setCustomName(e.target.value)} className="w-full bg-zinc-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500" placeholder="e.g. Michael" />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">Their Birth Date</label>
-                      <input type="date" value={customDob} onChange={(e) => setCustomDob(e.target.value)} className="w-full bg-zinc-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500 transition-colors [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
+                      <input type="date" value={customDob} onChange={(e) => setCustomDob(e.target.value)} className="w-full bg-zinc-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500 [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert" />
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">Their Birth Time</label>
-                      <input type="time" value={customTime} onChange={(e) => setCustomTime(e.target.value)} disabled={customTimeUnknown} className={`w-full bg-zinc-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500 transition-colors [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert ${customTimeUnknown ? 'opacity-40 cursor-not-allowed' : ''}`} />
-                      <label className="flex items-center gap-2 mt-2 cursor-pointer group">
-                        <input type="checkbox" checked={customTimeUnknown} onChange={(e) => setCustomTimeUnknown(e.target.checked)} className="w-4 h-4 rounded border-zinc-600 bg-zinc-900 accent-pink-500 cursor-pointer" />
-                        <span className="text-zinc-400 text-xs group-hover:text-zinc-300 transition-colors">I don&apos;t know their birth time</span>
+                      <input type="time" value={customTime} onChange={(e) => setCustomTime(e.target.value)} disabled={customTimeUnknown} className={`w-full bg-zinc-900 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-pink-500 [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert ${customTimeUnknown ? 'opacity-40 cursor-not-allowed' : ''}`} />
+                      <label className="flex items-center gap-2 mt-2 cursor-pointer">
+                        <input type="checkbox" checked={customTimeUnknown} onChange={(e) => setCustomTimeUnknown(e.target.checked)} className="w-4 h-4 rounded accent-pink-500 cursor-pointer" />
+                        <span className="text-zinc-400 text-xs">I don&apos;t know their birth time</span>
                       </label>
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold text-zinc-400 uppercase tracking-widest mb-1.5">Their Gender</label>
-                      <div className="grid grid-cols-2 gap-2">
-                        <button onClick={() => setCustomGender('female')} className={`py-3 rounded-xl border font-bold text-sm transition-all ${customGender === 'female' ? 'bg-pink-600/20 border-pink-500 text-pink-300' : 'bg-zinc-900 border-white/5 text-zinc-400'}`}>Female</button>
-                        <button onClick={() => setCustomGender('male')} className={`py-3 rounded-xl border font-bold text-sm transition-all ${customGender === 'male' ? 'bg-pink-600/20 border-pink-500 text-pink-300' : 'bg-zinc-900 border-white/5 text-zinc-400'}`}>Male</button>
-                      </div>
                     </div>
                   </div>
                 )}
+              </div>
+            </div>
+
+            {/* NEW BENCHMARKED BAR (/v23/ + /v33/): Manseryeok Precision Options + Oracle Voice Selector */}
+            <div className="bg-black/45 border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 text-left">
+              <div className="space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Traditional Manseryeok Precision (정밀 만세력 옵션)</div>
+                <div className="flex flex-wrap gap-4 text-xs text-zinc-300">
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={useTrueSolarTime}
+                      onChange={(e) => setUseTrueSolarTime(e.target.checked)}
+                      className="accent-yellow-400 w-3.5 h-3.5"
+                    />
+                    <span>True Solar Time (-30m 진태양시)</span>
+                  </label>
+                  <label className="inline-flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={useYajasi}
+                      onChange={(e) => setUseYajasi(e.target.checked)}
+                      className="accent-yellow-400 w-3.5 h-3.5"
+                    />
+                    <span>Night Rat Hour (야자시 적용)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div className="space-y-1.5 w-full lg:w-auto">
+                <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Oracle Reading Voice (해석 말투)</div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {[
+                    { id: 'royal', label: '👑 Royal Joseon' },
+                    { id: 'cheongdam', label: '🔮 Cheongdam' },
+                    { id: 'genz', label: '⚡ Gen-Z Bestie' },
+                  ].map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setPersona(opt.id)}
+                      className={`px-2.5 py-2 rounded-xl text-[11px] font-bold border transition-all ${
+                        persona === opt.id
+                          ? 'bg-yellow-500/20 border-yellow-400 text-yellow-300'
+                          : 'bg-zinc-900 border-white/10 text-zinc-400 hover:text-white'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -545,9 +640,6 @@ export default function SajuCompatibility({ onUnlockPremium }) {
 
             {/* Massive Score Section */}
             <div className="bg-black/50 border border-white/10 p-8 rounded-3xl relative overflow-hidden flex flex-col items-center justify-center text-center">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-fuchsia-600/10 blur-[80px] rounded-full pointer-events-none" />
-              <div className="absolute bottom-0 left-0 w-64 h-64 bg-violet-600/10 blur-[80px] rounded-full pointer-events-none" />
-
               <h3 className="text-sm font-bold text-zinc-400 uppercase tracking-widest mb-4">Cosmic Resonance • {result.relationship}</h3>
               <div className="relative w-48 h-48 mb-6 flex items-center justify-center">
                 <svg className="w-full h-full transform -rotate-90 absolute inset-0" viewBox="0 0 100 100">
@@ -571,9 +663,9 @@ export default function SajuCompatibility({ onUnlockPremium }) {
               <p className="text-zinc-300 max-w-lg mx-auto leading-relaxed">{result.summary}</p>
             </div>
 
-            {/* NEW VIRAL FEATURE: Group Bias Chemistry Leaderboard */}
+            {/* Group Bias Chemistry Leaderboard */}
             {result.groupLeaderboard && result.groupLeaderboard.length > 1 && (
-              <div className="bg-gradient-to-b from-zinc-900/90 to-black border border-violet-500/30 rounded-3xl p-6 sm:p-8 text-left shadow-[0_0_40px_rgba(139,92,246,0.1)]">
+              <div className="bg-gradient-to-b from-zinc-900/90 to-black border border-violet-500/30 rounded-3xl p-6 sm:p-8 text-left">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-white/10 pb-4">
                   <div>
                     <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-widest text-yellow-400 mb-1">
@@ -582,7 +674,6 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                     <h3 className="text-xl sm:text-2xl font-black text-white">
                       Your <span className="text-violet-400">{result.groupName}</span> All-Member Chemistry Ranking
                     </h3>
-                    <p className="text-xs text-zinc-400 mt-0.5">Click any member below to view your instant Saju match card with them</p>
                   </div>
                   <button
                     onClick={handleShareGroupLeaderboardX}
@@ -605,7 +696,7 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                         }}
                         className={`p-3.5 rounded-2xl border flex items-center justify-between transition-all text-left ${
                           isCurrent
-                            ? 'bg-gradient-to-r from-violet-600/30 to-pink-600/30 border-pink-500 shadow-[0_0_20px_rgba(236,72,153,0.2)]'
+                            ? 'bg-gradient-to-r from-violet-600/30 to-pink-600/30 border-pink-500'
                             : 'bg-zinc-900/60 hover:bg-zinc-800 border-white/5'
                         }`}
                       >
@@ -614,10 +705,7 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                             {rankBadge}
                           </span>
                           <div>
-                            <div className="font-bold text-white text-sm flex items-center gap-1.5">
-                              {item.memberName}
-                              {isCurrent && <span className="text-[10px] px-2 py-0.5 rounded-full bg-pink-500 text-white">Viewing</span>}
-                            </div>
+                            <div className="font-bold text-white text-sm">{item.memberName}</div>
                             <div className="text-[11px] text-zinc-400">{item.dayMaster} • {item.relationship}</div>
                           </div>
                         </div>
@@ -631,49 +719,10 @@ export default function SajuCompatibility({ onUnlockPremium }) {
               </div>
             )}
 
-            {/* Dynamics Bars */}
-            <div className="grid sm:grid-cols-2 gap-4 text-left">
-              {Object.entries(result.dynamics).map(([key, value]) => {
-                let progress = 75;
-                if (value.includes('High') || value.includes('Deep') || value.includes('Strong')) progress = 92;
-                else if (value.includes('Good') || value.includes('Natural')) progress = 80;
-                else if (value.includes('Moderate')) progress = 68;
-
-                return (
-                  <div key={key} className="bg-black/40 border border-white/5 p-5 rounded-2xl">
-                    <div className="flex justify-between items-center mb-3">
-                      <h4 className="font-bold text-zinc-300 capitalize flex items-center gap-2">
-                        {key === 'chemistry' ? <Sparkles size={16} className="text-pink-400" /> :
-                         key === 'communication' ? <RefreshCw size={16} className="text-blue-400" /> :
-                         key === 'passion' ? <Heart size={16} className="text-red-400" /> :
-                         <Star size={16} className="text-yellow-400" />}
-                        {key}
-                      </h4>
-                      <span className="text-xs font-bold text-zinc-500">{progress}%</span>
-                    </div>
-                    <div className="w-full bg-zinc-800 rounded-full h-2.5 mb-3">
-                      <div className="h-2.5 rounded-full bg-gradient-to-r from-violet-500 to-pink-500" style={{ width: `${progress}%` }}></div>
-                    </div>
-                    <p className="text-sm text-zinc-400">{value}</p>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* ===== VIRAL TALISMAN CARD (Visible on screen) ===== */}
-            <style>{`
-              @import url('https://fonts.googleapis.com/css2?family=Zhi+Mang+Xing&family=Gowun+Batang:wght@700&display=swap');
-              .font-serif-kr { font-family: 'Gowun Batang', serif; }
-              .font-brush-cn { font-family: 'Zhi Mang Xing', cursive; }
-            `}</style>
-            <div className="bg-zinc-950 rounded-3xl p-6 border border-white/10 text-center animate-in fade-in duration-700">
-              <div className="text-zinc-400 font-bold text-xs uppercase tracking-[0.3em] mb-4">My Cosmic Soulmate</div>
-              <div className="bg-black/80 py-3 px-6 rounded-2xl border border-white/10 inline-flex flex-col items-center mb-6 gap-1">
-                <span className="text-white font-black text-lg">{userName ? userName.toUpperCase() : "YOU"} ❤️</span>
-                <span className="text-zinc-300 font-bold text-lg">{matchType === 'idol' ? selectedIdol?.name : customName}</span>
-              </div>
-
-              <div className="flex justify-center mb-6">
+            {/* 3D Holographic Talisman Card */}
+            <div className="bg-zinc-950 rounded-3xl p-6 border border-white/10 text-center">
+              <div className="text-zinc-400 font-bold text-xs uppercase tracking-[0.3em] mb-4">My Cosmic Soulmate Talisman</div>
+              <div className="flex justify-center mb-4">
                 <HolographicTalismanCard
                   element={result.userElement}
                   talisman={result.talisman}
@@ -687,23 +736,16 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                   size="normal"
                 />
               </div>
-
-              <div className="text-7xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-fuchsia-500 mb-1">{result.score}%</div>
-              <div className="text-zinc-300 font-bold tracking-[0.2em] text-sm uppercase mb-2">
-                {result.score >= 90 ? 'Soulmate Level' : result.score >= 80 ? 'Perfect Match' : result.score >= 70 ? 'Great Synergy' : 'Magnetic Bond'}
-              </div>
-              <div className="text-zinc-500 text-xs font-mono tracking-widest">www.thekoracle.com</div>
             </div>
 
             {/* Teaser Blur UI */}
             <div className="relative mt-8 mb-6 p-6 sm:p-8 rounded-3xl border border-white/5 bg-zinc-900/50 overflow-hidden text-left">
               <div className="blur-[6px] select-none opacity-40">
                 <h3 className="text-xl font-bold mb-3 text-pink-400">Deep Cosmic Chemistry &amp; Past Life Karma</h3>
-                <p className="mb-2 text-zinc-300 leading-relaxed">The interaction between your core elements creates a dynamic flow of energy. However, in the upcoming cycle, there is a hidden clash that might trigger unexpected events. If you look closely at your destiny matrix, you will see...</p>
-                <p className="text-zinc-300 leading-relaxed">Past life karma indicates a deep, unresolved connection. To harness this cosmic energy correctly, you must...</p>
+                <p className="mb-2 text-zinc-300 leading-relaxed">The interaction between your core elements creates a dynamic flow of energy. However, in the upcoming 2027 cycle, there is a hidden clash that unlocks your biggest turning point...</p>
               </div>
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-zinc-950 via-zinc-950/80 to-transparent pt-12">
-                <Lock size={36} className="text-fuchsia-500 mb-4 animate-pulse" />
+              <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-t from-zinc-950 via-zinc-950/80 to-transparent pt-10">
+                <Lock size={34} className="text-fuchsia-500 mb-3 animate-pulse" />
                 <h4 className="text-lg sm:text-xl font-black text-white mb-4 text-center px-4">Unlock Your Full 2026-2027 Relationship &amp; Past-Life Karma Report</h4>
                 <button
                   onClick={() => {
@@ -712,26 +754,95 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                     } catch (e) {}
                     if (onUnlockPremium) onUnlockPremium();
                   }}
-                  className="w-[90%] max-w-sm py-4 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-black rounded-2xl text-lg flex items-center justify-center gap-2 transition-all shadow-[0_0_30px_rgba(168,85,247,0.4)] hover:scale-[1.02]"
+                  className="w-[90%] max-w-sm py-4 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-black rounded-2xl text-lg flex items-center justify-center gap-2 transition-all shadow-[0_0_30px_rgba(168,85,247,0.4)]"
                 >
-                  <Lock size={18} className="text-white/80" /> Unlock Deep Report ($4.99)
+                  <Lock size={18} /> Unlock Deep Report ($4.99)
                 </button>
               </div>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button onClick={handleDownloadImage} disabled={isDownloading} className="w-full sm:flex-1 py-4 rounded-2xl bg-zinc-100 text-zinc-900 font-black flex items-center justify-center gap-2 hover:bg-white transition-all disabled:opacity-50 shadow-[0_0_20px_rgba(255,255,255,0.15)]">
-                {isDownloading ? "Generating..." : <><Download size={20} /> Download Story Card</>}
+            {/* Dual Viral Share Exports: 1:1 Joseon Folio Card (X/IG Feed) + 9:16 IG Story Card */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button
+                onClick={handleDownloadSquareFolio}
+                disabled={isDownloadingSquare}
+                className="py-4 rounded-2xl bg-[#FAF4E8] text-[#1D1A16] border-2 border-[#B42C25] font-black text-sm flex items-center justify-center gap-2 hover:bg-white transition-all disabled:opacity-50 shadow-lg"
+              >
+                {isDownloadingSquare ? "Rendering..." : <><ImageIcon size={18} className="text-[#B42C25]" /> 1:1 Joseon Card (X/IG)</>}
               </button>
-              <button onClick={() => { setStep(1); setSearchQuery(''); setIsDropdownOpen(false); }} className="w-full sm:flex-1 py-4 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 transition-all font-bold hover:border-zinc-600">
+              <button
+                onClick={handleDownloadImage}
+                disabled={isDownloading}
+                className="py-4 rounded-2xl bg-zinc-100 text-zinc-900 font-black text-sm flex items-center justify-center gap-2 hover:bg-white transition-all disabled:opacity-50"
+              >
+                {isDownloading ? "Generating..." : <><Download size={18} /> 9:16 Story Card</>}
+              </button>
+              <button
+                onClick={() => { setStep(1); setSearchQuery(''); setIsDropdownOpen(false); }}
+                className="py-4 rounded-2xl bg-zinc-900 border border-zinc-800 text-zinc-400 hover:text-white hover:bg-zinc-800 transition-all font-bold text-sm"
+              >
                 Try Another Match
               </button>
             </div>
 
-            {/* Offscreen 1080x1920 IG Story Card */}
+            {/* NEW BENCHMARKED EXPORT (/v23/ Stage 9): Offscreen 1080x1080 1:1 Joseon Hanji Myeongsik Folio Card */}
+            <div className="fixed top-0 left-[-9999px] z-[-10] pointer-events-none">
+              <div id="square-folio-card" className="w-[1080px] h-[1080px] bg-[#FAF4E8] text-[#1D1A16] p-14 flex flex-col justify-between relative border-[16px] border-[#1D1A16]">
+                <div className="absolute inset-6 border-2 border-[#C8B799] pointer-events-none" />
+                <div className="flex justify-between items-start relative z-10 border-b-2 border-[#D8C9AB] pb-6">
+                  <div>
+                    <div className="text-xl font-mono tracking-[0.35em] text-[#B42C25] font-bold uppercase">K-ORACLE • 朝鮮命理畫帖</div>
+                    <div className="text-5xl font-black tracking-tight mt-2">{(userName || 'YOU').toUpperCase()} &amp; {matchType === 'idol' ? selectedIdolName : customName}</div>
+                  </div>
+                  <div className="w-24 h-24 rounded-md bg-[#B42C25] border-4 border-[#8E1E19] flex flex-col items-center justify-center text-[#FAF4E8] font-serif font-black text-3xl leading-none">
+                    <span>天命</span>
+                    <span>之印</span>
+                  </div>
+                </div>
+
+                <div className="my-auto grid grid-cols-2 gap-10 items-center relative z-10 py-6">
+                  <div className="bg-white border-2 border-[#DFD2B8] rounded-3xl p-8 text-center shadow-sm">
+                    <div className="text-xl font-bold uppercase tracking-widest text-[#7A6F61] mb-2">COSMIC RESONANCE</div>
+                    <div className="text-[128px] leading-none font-black text-[#B42C25]">{result.score}%</div>
+                    <div className="text-2xl font-black uppercase tracking-widest mt-4">{result.relationship}</div>
+                    <div className="mt-6 pt-6 border-t border-[#E8DEC8] text-4xl font-serif font-black text-[#1D1A16]">
+                      {result.talisman.text} • {result.talisman.en}
+                    </div>
+                  </div>
+
+                  <div className="space-y-5">
+                    <div className="bg-white border-2 border-[#DFD2B8] rounded-3xl p-6">
+                      <div className="text-sm font-bold uppercase tracking-widest text-[#7A6F61]">MY FOUR PILLARS DAY MASTER</div>
+                      <div className="text-3xl font-black text-[#1D1A16] mt-1">{result.userSaju?.day?.hanja} — {result.userSaju?.day?.stem || result.userElement}</div>
+                    </div>
+                    <div className="bg-white border-2 border-[#DFD2B8] rounded-3xl p-6">
+                      <div className="text-sm font-bold uppercase tracking-widest text-[#7A6F61]">PARTNER DAY MASTER</div>
+                      <div className="text-3xl font-black text-[#1D1A16] mt-1">{result.targetSaju?.day?.hanja} — {result.targetSaju?.day?.stem || result.theirElement}</div>
+                    </div>
+                    {result.groupLeaderboard?.length > 1 && (
+                      <div className="bg-[#1D1A16] text-[#FAF4E8] rounded-3xl p-6">
+                        <div className="text-sm font-bold uppercase tracking-widest text-[#E5A93C] mb-2">TOP 3 IN {result.groupName}</div>
+                        {result.groupLeaderboard.slice(0, 3).map((m, i) => (
+                          <div key={m.idol.id} className="flex justify-between text-xl font-bold py-0.5">
+                            <span>{i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} {m.memberName}</span>
+                            <span className="text-[#E5A93C]">{m.score}%</span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex justify-between items-center relative z-10 border-t-2 border-[#D8C9AB] pt-6 text-2xl font-mono font-bold text-[#6E6254]">
+                  <span>VERIFIED BY KOREAN MANSERYEOK</span>
+                  <span className="text-[#1D1A16]">WWW.THEKORACLE.COM</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Offscreen 1080x1920 9:16 IG Story Card */}
             <div className="fixed top-0 left-[-9999px] z-[-10] pointer-events-none">
               <div id="ig-story-card" className="w-[1080px] h-[1920px] pt-12 pb-16 bg-zinc-950 rounded-3xl border border-zinc-800 p-16 flex flex-col items-center justify-between relative overflow-hidden shadow-2xl">
-                <div className="absolute inset-0 bg-gradient-to-br from-zinc-500/10 via-black to-zinc-500/10"></div>
                 <div className="relative z-10 w-full text-center mt-6">
                   <div className="text-zinc-400 font-bold mb-6 uppercase tracking-widest text-4xl">My Cosmic Soulmate</div>
                   <div className="text-[52px] font-black text-white bg-black/80 py-8 px-12 rounded-[3rem] border border-white/10 shadow-2xl flex flex-col items-center justify-center gap-2 w-[900px] mx-auto">
@@ -739,40 +850,21 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                     <span className="text-zinc-200">{matchType === 'idol' ? selectedIdol.name : customName}</span>
                   </div>
                 </div>
-
                 <div className="relative z-10 my-10">
-                  <div className={`w-[540px] h-[1050px] bg-[#0A0A0A] rounded-[4rem] flex flex-col items-center justify-between relative overflow-hidden border-[4px] border-t-zinc-300 border-l-zinc-300 border-b-zinc-500 border-r-zinc-500 ${isUltraRare ? 'ring-4 ring-zinc-300 shadow-[0_0_50px_rgba(255,255,255,0.4)]' : 'shadow-[0_10px_30px_rgba(0,0,0,0.8)]'}`}>
-                    <div className="mt-16 w-32 h-32 flex items-center justify-center text-transparent bg-clip-text bg-gradient-to-b from-zinc-200 to-zinc-500 font-brush-cn text-8xl font-bold opacity-90 z-10">
-                      {userElement === 'Fire' ? '火' : userElement === 'Water' ? '水' : userElement === 'Wood' ? '木' : userElement === 'Metal' ? '金' : '土'}
+                  <div className={`w-[540px] h-[1050px] bg-[#0A0A0A] rounded-[4rem] flex flex-col items-center justify-between relative overflow-hidden border-[4px] border-t-zinc-300 border-l-zinc-300 border-b-zinc-500 border-r-zinc-500 ${isUltraRare ? 'ring-4 ring-zinc-300' : ''}`}>
+                    <div className="mt-16 w-32 h-32 flex items-center justify-center text-yellow-400 font-brush-cn text-8xl font-bold">{userElement === 'Fire' ? '火' : userElement === 'Water' ? '水' : userElement === 'Wood' ? '木' : userElement === 'Metal' ? '金' : '土'}</div>
+                    <div className="text-white text-[120px] font-serif-kr font-bold flex flex-col items-center leading-[1.1]">
+                      {result.talisman.text.split('').map((char, i) => (<span key={i}>{char}</span>))}
                     </div>
-                    <div className="relative z-10 text-transparent bg-clip-text bg-gradient-to-br from-white via-zinc-300 to-zinc-600 text-[120px] font-serif-kr font-bold flex flex-col items-center justify-center gap-0 py-2 leading-[1.1]">
-                      {result.talisman.text.split('').map((char, i) => (
-                        <span key={i} className="mb-0">{char}</span>
-                      ))}
-                    </div>
-                    <div className="relative z-10 w-full flex flex-col items-center mb-8 px-4">
-                      <div className="w-24 h-[3px] bg-zinc-600/50 mb-6"></div>
-                      <div className="text-zinc-400 font-bold text-3xl tracking-[0.2em] uppercase mb-4 text-center">
-                        {result.talisman.en}
-                      </div>
-                      <div className="text-zinc-500 text-xl tracking-wider text-center leading-tight mb-6 opacity-80 uppercase">
-                        {result.talisman.desc}
-                      </div>
-                      <div className="mt-6 text-xl text-zinc-600 font-mono tracking-widest font-bold whitespace-nowrap">
-                        {isUltraRare ? `✨K-ORACLE // ${currentYear} LEGENDARY ✨` : `K-ORACLE // ${currentYear} COLLECTION`}
-                      </div>
+                    <div className="w-full flex flex-col items-center mb-8 px-4 text-center">
+                      <div className="text-yellow-400 font-bold text-3xl tracking-[0.2em] uppercase mb-3">{result.talisman.en}</div>
+                      <div className="text-zinc-400 text-xl uppercase">{result.talisman.desc}</div>
                     </div>
                   </div>
                 </div>
-
                 <div className="relative z-10 text-center mb-6">
-                  <div className="text-[180px] leading-none font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-fuchsia-500 mb-6">{result.score}%</div>
-                  <div className="text-zinc-300 font-bold tracking-[0.3em] text-4xl uppercase mb-12">
-                    {result.score >= 90 ? 'Soulmate Level' : result.score >= 80 ? 'Perfect Match' : result.score >= 70 ? 'Great Synergy' : 'Magnetic Bond'}
-                  </div>
-                  <div className="relative z-10 w-fit mx-auto bg-zinc-900/90 border border-zinc-800 text-zinc-300 py-6 px-12 rounded-full flex items-center justify-center gap-4 font-bold shadow-2xl mt-12 text-3xl tracking-widest">
-                    <Search size={32} className="text-zinc-500" /> www.thekoracle.com
-                  </div>
+                  <div className="text-[180px] leading-none font-black text-violet-400 mb-6">{result.score}%</div>
+                  <div className="w-fit mx-auto bg-zinc-900 border border-zinc-800 text-zinc-300 py-6 px-12 rounded-full font-bold text-3xl tracking-widest">www.thekoracle.com</div>
                 </div>
               </div>
             </div>

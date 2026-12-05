@@ -3,7 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import { Lock, Sparkles, TrendingUp, HeartPulse, Activity, Download, Flame, MessageSquare, Send, Palette, Compass } from 'lucide-react';
+import {
+  Lock, Sparkles, TrendingUp, HeartPulse, Activity, Download, Flame,
+  MessageSquare, Send, Palette, Compass, Sun, Moon, CalendarClock, Mail
+} from 'lucide-react';
 import CosmicLoader from '../ui/CosmicLoader';
 import HolographicTalismanCard from '../ui/HolographicTalismanCard';
 
@@ -78,6 +81,8 @@ const ELEMENT_BEAUTY_PRESCRIPTION = {
   },
 };
 
+const CS_ESCALATION_REGEX = /(refund|cancel|billing|payment|charged|dispute|error|bug|support|receipt|환불|결제|취소|오류|문의|영수증|고객센터)/i;
+
 function getPersonalTalisman(name, dob) {
   const str = name + dob;
   let hash = 0;
@@ -99,13 +104,20 @@ export default function DeepDiveReport({ lang = "en" }) {
   const [karmaReport, setKarmaReport] = useState("");
   const [reportData, setReportData] = useState(null);
 
-  // Interactive 1:1 Saju Master Q&A State
+  // Joseon Editorial Dual-Theme Toggle ('dark' Night Ink vs 'hanji' Warm Hanji Paper)
+  const [paperTheme, setPaperTheme] = useState('dark');
+  const [selectedDaewoonIdx, setSelectedDaewoonIdx] = useState(1);
+  const [persona, setPersona] = useState(() =>
+    typeof window !== 'undefined' ? localStorage.getItem('oraclePersona') || 'royal' : 'royal'
+  );
+
+  // Interactive 1:1 Saju Master Q&A State (with Human CS Safety Guard)
   const [oracleMessages, setOracleMessages] = useState([
     {
       role: 'master',
       text: isKo
-        ? '운명의 서재에 오신 것을 환영합니다. 사주 원국과 2026~2027 대운 흐름을 바탕으로 재물 타이밍, 이직/사업, 연애/궁합 등 더 깊이 알고 싶은 질문을 남겨주세요.'
-        : 'Welcome to the Inner Sanctum. Your Four Pillars chart is open before me. Ask any follow-up question regarding your 2026-2027 wealth timing, career pivot, or romantic destiny.',
+        ? '운명의 서재에 오신 것을 환영합니다. 사주 원국과 10년 대운 흐름을 바탕으로 재물 타이밍, 이직/사업, 연애/궁합 등 궁금한 점을 아래 추천 질문 또는 입력창으로 물어보세요. (결제·환불 문의는 사람 담당자에게 즉시 연결됩니다.)'
+        : 'Welcome to the Inner Sanctum. Your Four Pillars and 10-Year Daewoon cycles are open before me. Ask a question about your 2026-2027 wealth timing, career pivot, or romance—billing or refund inquiries route directly to our human support team.',
     },
   ]);
   const [oracleInput, setOracleInput] = useState('');
@@ -114,8 +126,9 @@ export default function DeepDiveReport({ lang = "en" }) {
   const displayYear = plan === 'compatibility' ? 'Cosmic Chemistry' : plan === 'fullyear' ? '2027' : plan === 'bundle' ? '2026-2027' : '2026';
   const isCompatibility = plan === "compatibility";
 
-  const fetchReport = async () => {
+  const fetchReport = async (overridePersona) => {
     setIsGenerating(true);
+    const activePersona = overridePersona || persona;
 
     let dailyVibe = "";
     try {
@@ -128,7 +141,10 @@ export default function DeepDiveReport({ lang = "en" }) {
     const userDob = localStorage.getItem("userDob") || "1995-10-15";
     const userName = localStorage.getItem("userName") || "VIP Client";
     const idolName = localStorage.getItem("idolName") || "";
-    const cacheKey = `saju_v2_${plan}_${userDob}_${userName}_${idolName}_${lang}`;
+    const useTrueSolarTime = localStorage.getItem("useTrueSolarTime") !== "false";
+    const useYajasi = localStorage.getItem("useYajasi") !== "false";
+
+    const cacheKey = `saju_v3_${plan}_${userDob}_${userName}_${idolName}_${lang}_${activePersona}_${useTrueSolarTime}_${useYajasi}`;
     const cached = localStorage.getItem(cacheKey);
 
     if (cached) {
@@ -158,6 +174,9 @@ export default function DeepDiveReport({ lang = "en" }) {
           gender: localStorage.getItem("userGender") || "female",
           lang,
           dailyVibe,
+          persona: activePersona,
+          useTrueSolarTime,
+          useYajasi,
         }),
       });
       const data = await res.json();
@@ -192,11 +211,11 @@ export default function DeepDiveReport({ lang = "en" }) {
       } else {
         setError(true);
         localStorage.removeItem("aiKarma");
-        if (data.isRateLimit) {
-          setAiReport(isKo ? "우주의 에너지가 폭발하고 있습니다! 1분 뒤에 다시 시도해주세요." : "The cosmos is overwhelmed with energy! Please wait 1 minute and try again below.");
-        } else {
-          setAiReport(isKo ? "우주의 에너지가 일시적으로 혼란스럽습니다. 아래 버튼을 눌러 다시 시도해 주세요." : "The cosmos is experiencing a temporary disturbance. Please try again below.");
-        }
+        setAiReport(
+          data.isRateLimit
+            ? (isKo ? "우주의 에너지가 폭발하고 있습니다! 1분 뒤에 다시 시도해주세요." : "The cosmos is overwhelmed with energy! Please wait 1 minute and try again below.")
+            : (isKo ? "우주의 에너지가 일시적으로 혼란스럽습니다. 아래 버튼을 눌러 다시 시도해 주세요." : "The cosmos is experiencing a temporary disturbance. Please try again below.")
+        );
       }
     } catch (err) {
       console.error("Failed to fetch report", err);
@@ -212,12 +231,38 @@ export default function DeepDiveReport({ lang = "en" }) {
     fetchReport();
   }, [lang]);
 
+  // Auto-select current age Daewoon cycle when report loads
+  useEffect(() => {
+    const daewoonList = reportData?.sajuChart?.daewoon;
+    if (daewoonList && daewoonList.length > 0) {
+      const currentYear = new Date().getFullYear();
+      const idx = daewoonList.findIndex((d) => currentYear >= d.startYear && currentYear <= d.endYear);
+      setSelectedDaewoonIdx(idx >= 0 ? idx : 1);
+    }
+  }, [reportData]);
+
   const handleOracleAsk = (e) => {
     e.preventDefault();
     if (!oracleInput.trim()) return;
     const q = oracleInput.trim();
     setOracleMessages((prev) => [...prev, { role: 'user', text: q }]);
     setOracleInput('');
+
+    // Human CS Escalation Guard (benchmarked from /v33/ Prompt 6)
+    if (CS_ESCALATION_REGEX.test(q)) {
+      setTimeout(() => {
+        setOracleMessages((prev) => [
+          ...prev,
+          {
+            role: 'support',
+            text: isKo
+              ? '결제, 영수증, 환불 또는 기술 오류 문의는 AI가 아닌 K-Oracle 전담 사람 담당자가 직접 처리해 드립니다. 아래 이메일로 Gumroad 영수증 이메일과 함께 보내주시면 24시간 내에 해결해 드립니다.'
+              : 'Billing, receipt, refund, or technical issues are handled directly by our human support team (never automated AI). Email us below with your Gumroad receipt email for priority 24-hour assistance.',
+          },
+        ]);
+      }, 250);
+      return;
+    }
 
     const uElem = reportData?.userElement || 'Fire';
     const dayMasterStr = reportData?.sajuChart?.dayMaster || `${uElem} Day Master`;
@@ -226,54 +271,132 @@ export default function DeepDiveReport({ lang = "en" }) {
 
     if (qLower.includes('money') || qLower.includes('wealth') || qLower.includes('career') || qLower.includes('재물') || qLower.includes('돈') || qLower.includes('이직')) {
       reply = isKo
-        ? `${dayMasterStr} 일간인 당신의 재물운은 2027년 상반기 식상생재(창의력과 표현력이 수익으로 연결되는 흐름)에서 가장 강하게 폭발합니다. 단기 투기보다는 본인의 전문성을 브랜드화하거나 새로운 파트너십을 맺을 때 큰 금전적 성취가 따릅니다.`
-        : `For your ${dayMasterStr} chart, wealth expansion peaks when you activate your Output Star (식상생재). Rather than passive waiting, your biggest financial jump in the 2026-2027 cycle comes from launching a visible project, negotiating a bold role upgrade, or monetizing your personal expertise.`;
+        ? `${dayMasterStr} 일간인 당신의 재물운은 식상생재(창의력과 표현력이 수익으로 연결되는 흐름)에서 가장 강하게 폭발합니다. 이번 달 실행 액션: 미루던 포트폴리오·사이드 프로젝트 1건을 외부에 공개하고, 지인과의 구두 금전 거래는 문서화하거나 정중히 거절하십시오.`
+        : `For your ${dayMasterStr} chart, wealth expansion activates through your Output Star (식상생재). Concrete action this month: publish or pitch 1 visible project showcasing your signature skill, and decline informal cash loans or unverified hype bets.`;
     } else if (qLower.includes('love') || qLower.includes('romance') || qLower.includes('partner') || qLower.includes('연애') || qLower.includes('궁합') || qLower.includes('결혼')) {
       reply = isKo
-        ? `${dayMasterStr} 에너지는 겉으로는 단단해 보이지만 내면의 깊은 정서적 교감을 갈망합니다. 다가오는 도화(Peach Blossom) 기운이 강해지는 시기에 운명적인 끌림을 주는 인연이 가까워지며, 서로의 다름을 인정할 때 가장 완벽한 음양의 조화를 이룹니다.`
-        : `Your ${dayMasterStr} energy radiates magnetic warmth when your guard is lowered. In this cycle, your Peach Blossom (도화) star awakens through shared creative or cultural interests—expect an intense soul-level recognition rather than a superficial connection.`;
+        ? `${dayMasterStr} 에너지는 도화(Peach Blossom) 기운이 강해지는 시기에 운명적인 끌림을 주는 인연이 가까워집니다. 실행 액션: 이번 주에는 일방적 관찰보다 먼저 짧은 안부나 공통 관심사 대화로 문을 여는 쪽이 인연의 속도를 2배 높여줍니다.`
+        : `Your ${dayMasterStr} Peach Blossom (도화) star awakens through shared cultural or creative spaces. Concrete action this week: initiate one warm, low-pressure conversation around a shared interest instead of waiting for the other side to read your mind.`;
     } else {
       reply = isKo
-        ? `${dayMasterStr} 원국의 핵심 개운법은 자신의 오행 리듬을 믿고 과감하게 실행에 옮기는 것입니다. 망설이던 계획이 있다면 대운의 흐름이 상승하는 이번 분기에 첫발을 내딛으십시오.`
-        : `According to your ${dayMasterStr} Four Pillars matrix, the universe rewards decisive movement during this transition. Release outdated obligations that drain your ${uElem} vitality so new benefactors (귀인) can enter your orbit.`;
+        ? `${dayMasterStr} 원국의 핵심 개운법은 자신의 오행 리듬을 믿고 작은 실행을 즉시 쌓는 것입니다. 오늘 당장 30분만 투자해 가장 미루고 있던 핵심 과제 1가지를 끝내면 대운의 흐름이 즉각 열립니다.`
+        : `According to your ${dayMasterStr} Four Pillars matrix, momentum multiplies the moment you convert reflection into action. Concrete step today: finish one postponed high-leverage task within 30 minutes to clear stagnant energy and invite new benefactors (귀인).`;
     }
 
     setTimeout(() => {
       setOracleMessages((prev) => [...prev, { role: 'master', text: reply }]);
-    }, 500);
+    }, 400);
   };
 
   const userElem = reportData?.userElement || 'Fire';
   const beautyRx = ELEMENT_BEAUTY_PRESCRIPTION[userElem] || ELEMENT_BEAUTY_PRESCRIPTION.Fire;
+  const isHanji = paperTheme === 'hanji';
+  const daewoonList = reportData?.sajuChart?.daewoon || [];
+  const activeDaewoon = daewoonList[selectedDaewoonIdx] || daewoonList[0];
 
   return (
-    <div id="premium-report" className="w-full max-w-5xl mx-auto mt-20 relative animate-in fade-in slide-in-from-bottom-10 duration-1000 border border-zinc-400/30 rounded-[3rem] overflow-hidden shadow-[0_0_100px_rgba(234,179,8,0.1)] text-left">
-      {/* VIP Header Banner */}
-      <div className="bg-gradient-to-r from-zinc-600 via-zinc-300 to-zinc-600 text-black py-6 px-8 flex flex-col md:flex-row items-center justify-between">
-        <div className="flex items-center gap-3 font-black text-xl tracking-tighter">
-          <Lock size={20} />
+    <div
+      id="premium-report"
+      className={`w-full max-w-5xl mx-auto mt-20 relative animate-in fade-in slide-in-from-bottom-10 duration-1000 rounded-[3rem] overflow-hidden text-left transition-colors duration-500 ${
+        isHanji
+          ? 'border-2 border-[#D4C3A3] bg-[#FAF4E8] text-[#1D1A16] shadow-[0_20px_80px_rgba(180,44,37,0.12)]'
+          : 'border border-zinc-400/30 bg-gradient-to-b from-zinc-900 to-black text-white shadow-[0_0_100px_rgba(234,179,8,0.1)]'
+      }`}
+    >
+      {/* VIP Header Banner + Night Ink / Hanji Editorial Theme Toggle */}
+      <div
+        className={`py-5 px-6 sm:px-8 flex flex-col lg:flex-row items-center justify-between gap-4 ${
+          isHanji
+            ? 'bg-[#1D1A16] text-[#FAF4E8] border-b-4 border-[#B42C25]'
+            : 'bg-gradient-to-r from-zinc-700 via-zinc-300 to-zinc-700 text-black'
+        }`}
+      >
+        <div className="flex items-center gap-3 font-black text-lg sm:text-xl tracking-tighter">
+          <Lock size={20} className={isHanji ? 'text-[#E5A93C]' : ''} />
           CONFIDENTIAL DESTINY REPORT ({displayYear.toUpperCase()})
         </div>
-        <div className="text-sm font-bold opacity-80 mt-2 md:mt-0">
-          Verified by 50-Master Korean Manseryeok Engine
+
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {/* Theme Switcher: Night Ink vs Joseon Hanji Editorial */}
+          <div className={`inline-flex rounded-full p-1 border ${isHanji ? 'bg-zinc-900 border-zinc-700' : 'bg-black/80 border-black/20'}`}>
+            <button
+              type="button"
+              onClick={() => setPaperTheme('dark')}
+              className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all ${
+                !isHanji ? 'bg-yellow-400 text-black' : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              <Moon size={12} /> Night Ink
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaperTheme('hanji')}
+              className={`px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all ${
+                isHanji ? 'bg-[#FAF4E8] text-[#B42C25]' : 'text-zinc-300 hover:text-white'
+              }`}
+            >
+              <Sun size={12} /> Hanji 서원
+            </button>
+          </div>
+
+          {/* Persona Voice Quick Switch */}
+          <select
+            value={persona}
+            onChange={(e) => {
+              const p = e.target.value;
+              setPersona(p);
+              localStorage.setItem('oraclePersona', p);
+              fetchReport(p);
+            }}
+            aria-label="Oracle reading voice persona"
+            className={`text-xs font-bold px-3 py-1.5 rounded-full border outline-none cursor-pointer ${
+              isHanji
+                ? 'bg-zinc-900 text-[#FAF4E8] border-[#E5A93C]/50'
+                : 'bg-black/85 text-yellow-300 border-black/30'
+            }`}
+          >
+            <option value="royal">👑 Royal Joseon Voice</option>
+            <option value="cheongdam">🔮 Cheongdam Mystic Voice</option>
+            <option value="genz">⚡ Gen-Z Bestie Voice</option>
+          </select>
         </div>
       </div>
 
-      <div className="p-6 sm:p-8 md:p-12 space-y-16 bg-gradient-to-b from-zinc-900 to-black">
-        {/* Exact 4 Pillars Manseryeok Chart Badge */}
+      <div className="p-6 sm:p-8 md:p-12 space-y-14">
+        {/* Exact 4 Pillars Manseryeok Chart Badge (with True Solar Time & Yajasi verification badge) */}
         {!isGenerating && reportData?.sajuChart && (
-          <section className="bg-black/60 border border-yellow-500/30 rounded-3xl p-6 sm:p-8 shadow-xl">
-            <div className="flex items-center justify-between flex-wrap gap-3 mb-6 border-b border-white/10 pb-4">
-              <div className="flex items-center gap-2">
-                <Compass className="text-yellow-400" size={22} />
-                <h3 className="text-lg sm:text-xl font-black text-white uppercase tracking-wider">
-                  {isKo ? '정밀 사주팔자 원국 (Four Pillars of Destiny)' : 'Exact Four Pillars Manseryeok Chart'}
-                </h3>
+          <section
+            className={`rounded-3xl p-6 sm:p-8 shadow-xl border ${
+              isHanji
+                ? 'bg-white border-[#DFD2B8]'
+                : 'bg-black/60 border-yellow-500/30'
+            }`}
+          >
+            <div className={`flex items-center justify-between flex-wrap gap-3 mb-6 pb-4 border-b ${isHanji ? 'border-[#E8DEC8]' : 'border-white/10'}`}>
+              <div>
+                <div className="flex items-center gap-2">
+                  <Compass className={isHanji ? 'text-[#B42C25]' : 'text-yellow-400'} size={22} />
+                  <h3 className={`text-lg sm:text-xl font-black uppercase tracking-wider ${isHanji ? 'text-[#1D1A16]' : 'text-white'}`}>
+                    {isKo ? '정밀 사주팔자 원국 (Four Pillars of Destiny)' : 'Exact Four Pillars Manseryeok Chart'}
+                  </h3>
+                </div>
+                {reportData.sajuChart.precision && (
+                  <p className={`text-xs mt-1 font-mono ${isHanji ? 'text-[#6E6254]' : 'text-zinc-400'}`}>
+                    24 Solar Terms • True Solar Time (-30m): {reportData.sajuChart.precision.trueSolarTime ? 'ON' : 'OFF'} • Yajasi (야자시): {reportData.sajuChart.precision.yajasi ? 'ON' : 'OFF'}
+                  </p>
+                )}
               </div>
-              <span className="px-3 py-1 rounded-full bg-yellow-500/20 border border-yellow-500/40 text-yellow-300 text-xs font-bold">
+              <span
+                className={`px-3 py-1 rounded-full text-xs font-bold border ${
+                  isHanji
+                    ? 'bg-[#B42C25]/10 border-[#B42C25]/40 text-[#B42C25]'
+                    : 'bg-yellow-500/20 border-yellow-500/40 text-yellow-300'
+                }`}
+              >
                 Day Master: {reportData.sajuChart.dayMaster}
               </span>
             </div>
+
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-center">
               {[
                 { label: isKo ? '시주 (Hour Pillar)' : 'Hour Pillar', val: reportData.sajuChart.hourPillar, hanja: reportData.sajuChart.raw?.time },
@@ -284,58 +407,156 @@ export default function DeepDiveReport({ lang = "en" }) {
                 <div
                   key={idx}
                   className={`p-4 rounded-2xl border ${
-                    p.highlight ? 'bg-yellow-500/10 border-yellow-500/50 shadow-[0_0_20px_rgba(234,179,8,0.15)]' : 'bg-zinc-900/80 border-white/10'
+                    p.highlight
+                      ? isHanji
+                        ? 'bg-[#FFF5E8] border-[#B42C25] shadow-md'
+                        : 'bg-yellow-500/10 border-yellow-500/50 shadow-[0_0_20px_rgba(234,179,8,0.15)]'
+                      : isHanji
+                      ? 'bg-[#FAF6EE] border-[#E5DAC4]'
+                      : 'bg-zinc-900/80 border-white/10'
                   }`}
                 >
-                  <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-400 mb-2">{p.label}</div>
-                  {p.hanja && <div className="text-2xl font-serif text-yellow-400 font-bold mb-1">{p.hanja}</div>}
-                  <div className="text-xs sm:text-sm font-bold text-zinc-200 leading-snug">{p.val}</div>
+                  <div className={`text-[11px] font-bold uppercase tracking-widest mb-2 ${isHanji ? 'text-[#7A6F61]' : 'text-zinc-400'}`}>{p.label}</div>
+                  {p.hanja && <div className={`text-2xl font-serif font-bold mb-1 ${isHanji ? 'text-[#B42C25]' : 'text-yellow-400'}`}>{p.hanja}</div>}
+                  <div className={`text-xs sm:text-sm font-bold leading-snug ${isHanji ? 'text-[#1D1A16]' : 'text-zinc-200'}`}>{p.val}</div>
                 </div>
               ))}
             </div>
+          </section>
+        )}
+
+        {/* NEW BENCHMARKED FEATURE (/v23/ Stage 8): Interactive Clickable 10-Year Daewoon (대운) Timeline */}
+        {!isGenerating && daewoonList.length > 0 && (
+          <section
+            className={`rounded-3xl p-6 sm:p-8 border ${
+              isHanji ? 'bg-white border-[#DFD2B8]' : 'bg-zinc-900/60 border-violet-500/30'
+            }`}
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
+              <div className="flex items-center gap-2.5">
+                <CalendarClock className={isHanji ? 'text-[#B42C25]' : 'text-violet-400'} size={24} />
+                <div>
+                  <h3 className={`text-xl font-black ${isHanji ? 'text-[#1D1A16]' : 'text-white'}`}>
+                    {isKo ? '10년 대운(大運) 생애 타임라인' : 'Interactive 10-Year Daewoon (大運) Life Chapters'}
+                  </h3>
+                  <p className={`text-xs ${isHanji ? 'text-[#6E6254]' : 'text-zinc-400'}`}>
+                    {isKo ? '각 10년 대운 카드를 클릭하여 인생의 전환점과 행동 가이드를 확인하세요' : 'Click any 10-year chapter below to inspect its cosmic energy & strategic playbook'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 mb-6">
+              {daewoonList.map((dw, idx) => {
+                const isSelected = idx === selectedDaewoonIdx;
+                const currentYear = new Date().getFullYear();
+                const isNow = currentYear >= dw.startYear && currentYear <= dw.endYear;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setSelectedDaewoonIdx(idx)}
+                    className={`p-3 rounded-2xl border text-center transition-all relative ${
+                      isSelected
+                        ? isHanji
+                          ? 'bg-[#1D1A16] text-[#FAF4E8] border-[#B42C25] shadow-lg scale-[1.03]'
+                          : 'bg-gradient-to-b from-violet-600 to-fuchsia-600 text-white border-violet-300 shadow-[0_0_20px_rgba(139,92,246,0.4)] scale-[1.03]'
+                        : isHanji
+                        ? 'bg-[#FAF6EE] hover:bg-[#F2E9D8] text-[#1D1A16] border-[#E2D6BE]'
+                        : 'bg-black/50 hover:bg-zinc-800 text-zinc-300 border-white/10'
+                    }`}
+                  >
+                    {isNow && (
+                      <span className="absolute -top-2 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-emerald-500 text-black text-[9px] font-black uppercase tracking-wider">
+                        NOW
+                      </span>
+                    )}
+                    <div className={`text-[10px] font-mono ${isSelected ? 'opacity-90' : 'opacity-60'}`}>
+                      Age {dw.startAge}–{dw.endAge}
+                    </div>
+                    <div className="text-xl font-serif font-black my-1">{dw.hanja}</div>
+                    <div className={`text-[10px] font-bold uppercase ${isSelected ? 'text-yellow-300' : isHanji ? 'text-[#B42C25]' : 'text-violet-400'}`}>
+                      {dw.element}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {activeDaewoon && (
+              <div
+                className={`p-5 sm:p-6 rounded-2xl border ${
+                  isHanji ? 'bg-[#FAF4E8] border-[#D8C9AB]' : 'bg-black/60 border-white/10'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div className="flex items-center gap-3">
+                    <span className={`text-2xl font-serif font-black px-3 py-1 rounded-xl ${isHanji ? 'bg-[#B42C25] text-white' : 'bg-violet-500/20 text-violet-300 border border-violet-500/40'}`}>
+                      {activeDaewoon.hanja}
+                    </span>
+                    <div>
+                      <h4 className={`text-lg font-black ${isHanji ? 'text-[#1D1A16]' : 'text-white'}`}>
+                        {activeDaewoon.title} ({activeDaewoon.startYear}–{activeDaewoon.endYear})
+                      </h4>
+                      <div className={`text-xs font-mono ${isHanji ? 'text-[#6E6254]' : 'text-zinc-400'}`}>
+                        {activeDaewoon.stem} / {activeDaewoon.branch} • Ages {activeDaewoon.startAge}–{activeDaewoon.endAge}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <p className={`text-sm sm:text-base leading-relaxed mb-3 ${isHanji ? 'text-[#3A332B]' : 'text-zinc-300'}`}>
+                  {activeDaewoon.summary}
+                </p>
+                <div className={`text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl border ${isHanji ? 'bg-white border-[#DFD2B8] text-[#B42C25]' : 'bg-violet-950/40 border-violet-500/30 text-violet-200'}`}>
+                  🎯 Strategic Action: {activeDaewoon.action}
+                </div>
+              </div>
+            )}
           </section>
         )}
 
         {/* Element Progress Bars & Poetic Quote */}
         {!isGenerating && !isCompatibility && reportData?.elementalBalance && (
           <section className="mb-12 flex flex-col items-center text-center">
-            <h2 className="text-3xl md:text-4xl font-serif italic text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-yellow-600 mb-4 font-bold">
+            <h2 className={`text-3xl md:text-4xl font-serif italic mb-4 font-bold ${isHanji ? 'text-[#B42C25]' : 'text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-yellow-600'}`}>
               &ldquo;{reportData.archetype}&rdquo;
             </h2>
-            <p className="text-zinc-300 text-lg md:text-xl font-light italic mb-10 max-w-2xl leading-relaxed">
+            <p className={`text-lg md:text-xl font-light italic mb-10 max-w-2xl leading-relaxed ${isHanji ? 'text-[#4A4036]' : 'text-zinc-300'}`}>
               {reportData.poeticHook}
             </p>
 
-            <div className="w-full max-w-md bg-zinc-900/80 p-8 rounded-[2rem] border border-white/5 shadow-2xl space-y-5">
-              <h3 className="text-xs font-bold text-zinc-500 uppercase tracking-[0.2em] text-left mb-6 border-b border-white/5 pb-4">Elemental Blueprint</h3>
+            <div className={`w-full max-w-md p-8 rounded-[2rem] border shadow-xl space-y-5 ${isHanji ? 'bg-white border-[#DFD2B8]' : 'bg-zinc-900/80 border-white/5'}`}>
+              <h3 className={`text-xs font-bold uppercase tracking-[0.2em] text-left mb-6 border-b pb-4 ${isHanji ? 'text-[#7A6F61] border-[#E8DEC8]' : 'text-zinc-500 border-white/5'}`}>Elemental Blueprint</h3>
               {[
-                { name: 'Wood', value: reportData.elementalBalance.Wood, color: 'bg-green-500', shadow: 'shadow-[0_0_10px_rgba(34,197,94,0.5)]' },
-                { name: 'Fire', value: reportData.elementalBalance.Fire, color: 'bg-red-500', shadow: 'shadow-[0_0_10px_rgba(239,68,68,0.5)]' },
-                { name: 'Earth', value: reportData.elementalBalance.Earth, color: 'bg-yellow-600', shadow: 'shadow-[0_0_10px_rgba(202,138,4,0.5)]' },
-                { name: 'Metal', value: reportData.elementalBalance.Metal, color: 'bg-zinc-300', shadow: 'shadow-[0_0_10px_rgba(212,212,216,0.5)]' },
-                { name: 'Water', value: reportData.elementalBalance.Water, color: 'bg-blue-500', shadow: 'shadow-[0_0_10px_rgba(59,130,246,0.5)]' },
+                { name: 'Wood', value: reportData.elementalBalance.Wood, color: 'bg-emerald-500' },
+                { name: 'Fire', value: reportData.elementalBalance.Fire, color: 'bg-red-500' },
+                { name: 'Earth', value: reportData.elementalBalance.Earth, color: 'bg-amber-500' },
+                { name: 'Metal', value: reportData.elementalBalance.Metal, color: isHanji ? 'bg-zinc-500' : 'bg-zinc-300' },
+                { name: 'Water', value: reportData.elementalBalance.Water, color: 'bg-blue-500' },
               ].map((el) => (
-                <div key={el.name} className="flex items-center gap-4 group">
-                  <div className="w-16 text-left text-xs font-bold text-zinc-400 uppercase tracking-wider group-hover:text-white transition-colors">{el.name}</div>
-                  <div className="flex-1 h-2 bg-black rounded-full overflow-hidden relative">
+                <div key={el.name} className="flex items-center gap-4">
+                  <div className={`w-16 text-left text-xs font-bold uppercase tracking-wider ${isHanji ? 'text-[#5A5045]' : 'text-zinc-400'}`}>{el.name}</div>
+                  <div className={`flex-1 h-2 rounded-full overflow-hidden relative ${isHanji ? 'bg-[#EFE7D8]' : 'bg-black'}`}>
                     <div
-                      className={`absolute top-0 left-0 h-full ${el.color} ${el.shadow} transition-all duration-1000 ease-out rounded-full`}
+                      className={`absolute top-0 left-0 h-full ${el.color} transition-all duration-1000 ease-out rounded-full`}
                       style={{ width: `${el.value}%` }}
                     />
                   </div>
-                  <div className="w-12 text-right text-xs font-mono text-zinc-400">{el.value}%</div>
+                  <div className={`w-12 text-right text-xs font-mono ${isHanji ? 'text-[#5A5045]' : 'text-zinc-400'}`}>{el.value}%</div>
                 </div>
               ))}
             </div>
           </section>
         )}
 
-        {/* Exclusive Personal Amulet */}
+        {/* Exclusive Personal 3D Holographic Amulet */}
         {!isGenerating && !isCompatibility && (
           <section className="mb-12 flex flex-col items-center">
             <div className="flex items-center gap-2 mb-4">
-              <Sparkles className="text-yellow-400" size={24} />
-              <h4 className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-600 font-bold uppercase tracking-widest text-lg">Your Exclusive 2027 3D Holographic Amulet</h4>
+              <Sparkles className={isHanji ? 'text-[#B42C25]' : 'text-yellow-400'} size={24} />
+              <h4 className={`font-bold uppercase tracking-widest text-lg ${isHanji ? 'text-[#B42C25]' : 'text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 to-yellow-600'}`}>
+                Your Exclusive 2027 3D Holographic Amulet
+              </h4>
             </div>
 
             <HolographicTalismanCard
@@ -351,25 +572,35 @@ export default function DeepDiveReport({ lang = "en" }) {
               editionLabel="K-ORACLE // 2027 VIP MASTER"
               size="large"
             />
-            <p className="text-zinc-500 text-sm mt-5 text-center max-w-md px-4">
+            <p className={`text-sm mt-5 text-center max-w-md px-4 ${isHanji ? 'text-[#6E6254]' : 'text-zinc-500'}`}>
               Tap the amulet to flip to your Secret Royal Manseryeok Decree, or toggle 360° Slow Spin mode.
             </p>
           </section>
         )}
 
-        {/* Section 1: Core Analysis (Markdown Rendered) */}
+        {/* Section 1: Core Analysis */}
         <section>
-          <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-3 mb-6">
-            <Flame className="text-yellow-400" size={32} /> The Grand Narrative of {displayYear}
+          <h3 className={`text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-3 mb-6 ${isHanji ? 'text-[#1D1A16]' : 'text-white'}`}>
+            <Flame className={isHanji ? 'text-[#B42C25]' : 'text-yellow-400'} size={32} /> The Grand Narrative of {displayYear}
           </h3>
-          <div className="glass-panel p-6 sm:p-8 md:p-10 rounded-3xl bg-zinc-900/50 border border-white/10 text-zinc-300 leading-relaxed text-base sm:text-lg">
+          <div
+            className={`p-6 sm:p-8 md:p-10 rounded-3xl border leading-relaxed text-base sm:text-lg ${
+              isHanji
+                ? 'bg-white border-[#DFD2B8] text-[#2A241E]'
+                : 'bg-zinc-900/50 border-white/10 text-zinc-300'
+            }`}
+          >
             {isGenerating ? (
               <CosmicLoader isBeauty={false} lang={lang} />
             ) : (
-              <div className="prose prose-invert prose-yellow max-w-none prose-headings:text-yellow-400 prose-headings:font-black prose-headings:mt-8 prose-headings:mb-3 prose-p:text-zinc-300 prose-p:leading-relaxed prose-strong:text-white">
+              <div className={`prose max-w-none prose-headings:font-black prose-headings:mt-8 prose-headings:mb-3 prose-p:leading-relaxed ${
+                isHanji
+                  ? 'prose-stone prose-headings:text-[#B42C25] prose-strong:text-[#1D1A16]'
+                  : 'prose-invert prose-yellow prose-headings:text-yellow-400 prose-p:text-zinc-300 prose-strong:text-white'
+              }`}>
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{formatCategoryMarkdown(aiReport)}</ReactMarkdown>
                 {error && (
-                  <button onClick={fetchReport} className="mt-4 px-6 py-3 bg-zinc-100 text-black font-bold rounded-xl hover:bg-white transition-colors shadow-lg">
+                  <button onClick={() => fetchReport()} className="mt-4 px-6 py-3 bg-zinc-100 text-black font-bold rounded-xl hover:bg-white transition-colors shadow-lg">
                     Retry Generation
                   </button>
                 )}
@@ -378,16 +609,20 @@ export default function DeepDiveReport({ lang = "en" }) {
           </div>
         </section>
 
-        {/* Section 2: Hidden Karma, Wealth & Love Matrix (Now visible for ALL Paid Plans!) */}
+        {/* Section 2: Hidden Karma, Wealth & Love Matrix */}
         {!isGenerating && (karmaReport || (typeof window !== 'undefined' && localStorage.getItem("aiKarma"))) && (
-          <section className="bg-zinc-900/50 p-6 sm:p-8 md:p-10 rounded-3xl border border-pink-500/30">
-            <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-3 mb-6">
-              <HeartPulse className="text-pink-500" size={32} />
+          <section className={`p-6 sm:p-8 md:p-10 rounded-3xl border ${isHanji ? 'bg-white border-[#DFD2B8]' : 'bg-zinc-900/50 border-pink-500/30'}`}>
+            <h3 className={`text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-3 mb-6 ${isHanji ? 'text-[#1D1A16]' : 'text-white'}`}>
+              <HeartPulse className={isHanji ? 'text-[#B42C25]' : 'text-pink-500'} size={32} />
               {isCompatibility
                 ? (isKo ? '2. 전생의 인연 & 카르마 매트릭스' : '2. Past Life Connection & Karmic Destiny')
                 : (isKo ? '2. 히든 카르마 & 재물·연애 심층 매트릭스' : '2. Hidden Karma, Wealth & Love Matrix')}
             </h3>
-            <div className="prose prose-invert prose-pink max-w-none prose-headings:text-pink-400 prose-headings:font-black prose-headings:mt-8 prose-headings:mb-3 prose-p:text-zinc-300 prose-p:leading-relaxed prose-strong:text-white">
+            <div className={`prose max-w-none prose-headings:font-black prose-headings:mt-8 prose-headings:mb-3 prose-p:leading-relaxed ${
+              isHanji
+                ? 'prose-stone prose-headings:text-[#B42C25] prose-strong:text-[#1D1A16]'
+                : 'prose-invert prose-pink prose-headings:text-pink-400 prose-p:text-zinc-300 prose-strong:text-white'
+            }`}>
               <ReactMarkdown remarkPlugins={[remarkGfm]}>
                 {formatCategoryMarkdown(karmaReport || (typeof window !== 'undefined' ? localStorage.getItem("aiKarma") : "") || "")}
               </ReactMarkdown>
@@ -395,72 +630,19 @@ export default function DeepDiveReport({ lang = "en" }) {
           </section>
         )}
 
-        {/* Detailed 2 Pillars Matrix Cards */}
-        <section>
-          {(() => {
-            let hash = 0;
-            const dob = (typeof window !== 'undefined' ? localStorage.getItem('userDob') : null) || '1995-10-15';
-            for (let i = 0; i < dob.length; i++) hash = dob.charCodeAt(i) + ((hash << 5) - hash);
-            const seed = Math.abs(hash);
-            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-            const m1 = months[seed % 12];
-            const m2 = months[(seed + 3) % 12];
-            const m3 = months[(seed + 7) % 12];
-
-            const wealthOps = isKo
-              ? [`${m1}에 "횡재수"와 식상생재의 흐름이 강하게 들어옵니다. 본업 외의 사이드 프로젝트나 새로운 제안에서 큰 수익이 예상됩니다.`]
-              : [`A strong wave of "Unexpected Wealth" (횡재) enters your chart in ${m1}. Side projects, creative launches, or strategic negotiations yield high returns.`];
-            const wealthDans = isKo
-              ? [`${m2}에는 "겁재(재물 누수)"를 주의하십시오. 지인과의 금전 거래나 충동적인 고위험 투자를 피하고 현금 흐름을 지키십시오.`]
-              : [`Guard against the "Rob Wealth" (겁재) phase in ${m2}. Avoid lending money or impulsive high-risk speculation during this window.`];
-            const romOps = isKo
-              ? [`${m3}에 매력의 별인 "도화살"과 "홍란성"이 동시에 빛납니다. 가만히 있어도 사람을 끌어당기는 강력한 오라가 발산됩니다.`]
-              : [`Your "Peach Blossom" (도화) star peaks in ${m3}. You will radiate effortless magnetic charisma that attracts soulmate-level connections.`];
-            const romDans = isKo
-              ? [`당신의 ${userElem} 에너지가 과열될 때 감정 표현이 직설적으로 변할 수 있습니다. 부드러운 경청이 관계를 지키는 열쇠입니다.`]
-              : [`When your ${userElem} energy runs hot, you may seem overly independent. Practice active warmth and open communication.`];
-
-            return (
-              <div className="grid md:grid-cols-2 gap-8">
-                <div className="bg-gradient-to-br from-green-900/20 to-zinc-900 border border-green-500/30 p-6 sm:p-8 rounded-3xl">
-                  <div className="w-14 h-14 bg-green-500/10 rounded-2xl flex items-center justify-center mb-6">
-                    <TrendingUp className="text-green-400" size={28} />
-                  </div>
-                  <h4 className="text-2xl font-bold text-white mb-4">{isCompatibility ? (isKo ? '관계 에너지 매트릭스' : 'Relationship Energy Matrix') : (isKo ? '재물 & 커리어 매트릭스' : 'Wealth & Career Matrix')}</h4>
-                  <div className="space-y-4 text-zinc-300 leading-relaxed">
-                    <p><strong className="text-green-400">{isKo ? '핵심 기회:' : 'The Opportunity:'}</strong> {wealthOps[0]}</p>
-                    <p><strong className="text-amber-400">{isKo ? '주의 구간:' : 'The Caution:'}</strong> {wealthDans[0]}</p>
-                  </div>
-                </div>
-
-                <div className="bg-gradient-to-br from-pink-900/20 to-zinc-900 border border-pink-500/30 p-6 sm:p-8 rounded-3xl">
-                  <div className="w-14 h-14 bg-pink-500/10 rounded-2xl flex items-center justify-center mb-6">
-                    <HeartPulse className="text-pink-400" size={28} />
-                  </div>
-                  <h4 className="text-2xl font-bold text-white mb-4">{isCompatibility ? (isKo ? '친밀도 & 신뢰 매트릭스' : 'Intimacy & Trust Matrix') : (isKo ? '연애 & 인맥 매트릭스' : 'Romance & Network Matrix')}</h4>
-                  <div className="space-y-4 text-zinc-300 leading-relaxed">
-                    <p><strong className="text-pink-400">{isKo ? '핵심 기회:' : 'The Opportunity:'}</strong> {romOps[0]}</p>
-                    <p><strong className="text-amber-400">{isKo ? '주의 구간:' : 'The Caution:'}</strong> {romDans[0]}</p>
-                  </div>
-                </div>
-              </div>
-            );
-          })()}
-        </section>
-
-        {/* NEW FEATURE: Saju x K-Beauty Elemental Luck Prescription (오행 개운 메이크업 처방) */}
-        <section className="bg-gradient-to-r from-pink-950/40 via-zinc-900 to-purple-950/40 p-6 sm:p-8 rounded-3xl border border-pink-500/30 shadow-xl">
+        {/* Saju x K-Beauty Elemental Luck Prescription */}
+        <section className={`p-6 sm:p-8 rounded-3xl border shadow-xl ${isHanji ? 'bg-[#FFF5EC] border-[#E7C7AE]' : 'bg-gradient-to-r from-pink-950/40 via-zinc-900 to-purple-950/40 border-pink-500/30'}`}>
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-2 flex-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/20 text-pink-300 text-xs font-bold uppercase tracking-widest">
+              <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest ${isHanji ? 'bg-[#B42C25]/10 text-[#B42C25]' : 'bg-pink-500/20 text-pink-300'}`}>
                 <Palette size={14} /> Saju × K-Beauty Elemental Luck Prescription (개운 뷰티 처방)
               </div>
-              <h3 className="text-2xl font-black text-white">
-                Boost Your {userElem} Day Master with <span className="text-pink-400">{beautyRx.luckyColor}</span>
+              <h3 className={`text-2xl font-black ${isHanji ? 'text-[#1D1A16]' : 'text-white'}`}>
+                Boost Your {userElem} Day Master with <span className={isHanji ? 'text-[#B42C25]' : 'text-pink-400'}>{beautyRx.luckyColor}</span>
               </h3>
-              <p className="text-zinc-300 text-sm sm:text-base leading-relaxed">{beautyRx.reason}</p>
+              <p className={`text-sm sm:text-base leading-relaxed ${isHanji ? 'text-[#4A4036]' : 'text-zinc-300'}`}>{beautyRx.reason}</p>
               <div className="pt-2 flex flex-wrap items-center gap-3">
-                <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/50 border border-white/10 text-xs font-bold text-zinc-200">
+                <span className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-bold ${isHanji ? 'bg-white border-[#DFD2B8] text-[#1D1A16]' : 'bg-black/50 border-white/10 text-zinc-200'}`}>
                   <span className="w-3.5 h-3.5 rounded-full inline-block border border-white/30" style={{ backgroundColor: beautyRx.hex }} />
                   Recommended K-Beauty Item: {beautyRx.shade}
                 </span>
@@ -482,10 +664,10 @@ export default function DeepDiveReport({ lang = "en" }) {
         {/* 12-Month Luck Heatmap */}
         {!isCompatibility && (
           <section>
-            <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-3 mb-8">
-              <Activity className="text-blue-400" size={32} /> {displayYear} Energy Flow (Heatmap)
+            <h3 className={`text-2xl sm:text-3xl font-black tracking-tight flex items-center gap-3 mb-8 ${isHanji ? 'text-[#1D1A16]' : 'text-white'}`}>
+              <Activity className={isHanji ? 'text-[#B42C25]' : 'text-blue-400'} size={32} /> {displayYear} Energy Flow (Heatmap)
             </h3>
-            <div className="bg-zinc-800/30 p-6 sm:p-8 rounded-3xl border border-zinc-700/50">
+            <div className={`p-6 sm:p-8 rounded-3xl border ${isHanji ? 'bg-white border-[#DFD2B8]' : 'bg-zinc-800/30 border-zinc-700/50'}`}>
               <div className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-6 gap-4 mb-6">
                 {(() => {
                   let hash = 0;
@@ -499,9 +681,7 @@ export default function DeepDiveReport({ lang = "en" }) {
                   } else if (plan === 'bundle') {
                     const m26Names = isKo ? ['26년 10월', '11월', '12월'] : ['Oct 26', 'Nov 26', 'Dec 26'];
                     const m27Names = isKo ? ['27년 1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'] : ['Jan 27', 'Feb 27', 'Mar 27', 'Apr 27', 'May 27', 'Jun 27', 'Jul 27', 'Aug 27', 'Sep 27', 'Oct 27', 'Nov 27', 'Dec 27'];
-                    const m26 = m26Names.map((m, i) => ({ m, y: 2026, idx: i + 9 }));
-                    const m27 = m27Names.map((m, i) => ({ m, y: 2027, idx: i }));
-                    monthsData = [...m26, ...m27];
+                    monthsData = [...m26Names.map((m, i) => ({ m, y: 2026, idx: i + 9 })), ...m27Names.map((m, i) => ({ m, y: 2027, idx: i }))];
                   } else {
                     const mNames = isKo ? ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                     monthsData = mNames.map((m, i) => ({ m, y: 2027, idx: i }));
@@ -510,62 +690,67 @@ export default function DeepDiveReport({ lang = "en" }) {
                   return monthsData.map(({ m, y, idx }) => {
                     const combinedSeed = seed + y * 100 + idx;
                     const s = ((combinedSeed * 17) % 70) + 30;
-                    let barColor = 'bg-zinc-500';
-                    if (s >= 85) barColor = 'bg-yellow-400 shadow-[0_0_15px_rgba(234,179,8,0.5)]';
-                    else if (s <= 35) barColor = 'bg-red-500/70';
+                    let barColor = isHanji ? 'bg-[#A69783]' : 'bg-zinc-500';
+                    if (s >= 85) barColor = isHanji ? 'bg-[#B42C25]' : 'bg-yellow-400 shadow-[0_0_15px_rgba(234,179,8,0.5)]';
+                    else if (s <= 35) barColor = 'bg-red-500/60';
 
                     return (
                       <div key={m} className="flex flex-col items-center gap-2">
-                        <div className="h-32 w-full bg-zinc-900 rounded-lg flex items-end p-1 border border-zinc-800">
+                        <div className={`h-32 w-full rounded-lg flex items-end p-1 border ${isHanji ? 'bg-[#FAF6EE] border-[#E5DAC4]' : 'bg-zinc-900 border-zinc-800'}`}>
                           <div className={`w-full rounded-md transition-all ${barColor}`} style={{ height: `${s}%` }}></div>
                         </div>
-                        <span className="text-xs sm:text-sm font-bold text-zinc-400">{m}</span>
+                        <span className={`text-xs sm:text-sm font-bold ${isHanji ? 'text-[#5A5045]' : 'text-zinc-400'}`}>{m}</span>
                       </div>
                     );
                   });
                 })()}
               </div>
-
-              <div className="flex flex-wrap items-center justify-center gap-6 mt-4 pt-6 border-t border-zinc-700/50">
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-yellow-400 shadow-[0_0_10px_rgba(234,179,8,0.8)]"></div>
-                  <span className="text-sm font-semibold text-zinc-300">{isKo ? '대운 (최고 전성기 85%+)' : 'Peak Energy (85%+)'}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-zinc-500"></div>
-                  <span className="text-sm font-semibold text-zinc-400">{isKo ? '평운 (안정기)' : 'Stable Energy'}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-red-500/70"></div>
-                  <span className="text-sm font-semibold text-zinc-300">{isKo ? '흉운 (주의 구간 35%-)' : 'Caution Window (35%-)'}</span>
-                </div>
-              </div>
             </div>
           </section>
         )}
 
-        {/* NEW FEATURE: 1:1 Interactive VIP Saju Master Q&A Sanctum */}
-        <section className="bg-gradient-to-b from-zinc-900 to-black p-6 sm:p-8 rounded-3xl border border-yellow-500/30 shadow-2xl">
+        {/* 1:1 VIP Saju Master Follow-Up Q&A with Human CS Safety Routing */}
+        <section className={`p-6 sm:p-8 rounded-3xl border shadow-2xl ${isHanji ? 'bg-white border-[#DFD2B8]' : 'bg-gradient-to-b from-zinc-900 to-black border-yellow-500/30'}`}>
           <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-yellow-500/20 border border-yellow-500/40 flex items-center justify-center">
-              <MessageSquare className="text-yellow-400" size={20} />
+            <div className={`w-10 h-10 rounded-xl border flex items-center justify-center ${isHanji ? 'bg-[#B42C25]/10 border-[#B42C25]/30' : 'bg-yellow-500/20 border-yellow-500/40'}`}>
+              <MessageSquare className={isHanji ? 'text-[#B42C25]' : 'text-yellow-400'} size={20} />
             </div>
             <div>
-              <h3 className="text-xl font-black text-white">{isKo ? '1:1 VIP 사주 마스터 심층 문답' : '1:1 VIP Saju Master Follow-Up Consultation'}</h3>
-              <p className="text-xs text-zinc-400">{isKo ? '당신의 사주 원국을 바탕으로 재물, 이직, 연애 타이밍을 추가로 질문하세요' : 'Ask custom follow-up questions based on your calculated Four Pillars'}</p>
+              <h3 className={`text-xl font-black ${isHanji ? 'text-[#1D1A16]' : 'text-white'}`}>
+                {isKo ? '1:1 VIP 사주 마스터 심층 문답' : '1:1 VIP Saju Master Follow-Up Consultation'}
+              </h3>
+              <p className={`text-xs ${isHanji ? 'text-[#6E6254]' : 'text-zinc-400'}`}>
+                {isKo ? '결제/환불 문의는 자동으로 사람 고객센터로 연결됩니다' : 'Curated Saju guidance • Billing/refund questions route directly to human support'}
+              </p>
             </div>
           </div>
 
-          <div className="bg-black/60 border border-white/5 rounded-2xl p-4 max-h-64 overflow-y-auto space-y-3 mb-4">
+          <div className={`border rounded-2xl p-4 max-h-64 overflow-y-auto space-y-3 mb-4 ${isHanji ? 'bg-[#FAF6EE] border-[#E5DAC4]' : 'bg-black/60 border-white/5'}`}>
             {oracleMessages.map((m, idx) => (
               <div key={idx} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                  m.role === 'user'
-                    ? 'bg-yellow-500 text-black font-bold rounded-br-none'
-                    : 'bg-zinc-800/90 text-zinc-200 border border-yellow-500/20 rounded-bl-none'
-                }`}>
-                  {m.text}
-                </div>
+                {m.role === 'support' ? (
+                  <div className="max-w-[90%] rounded-2xl px-4 py-3 text-sm bg-emerald-950/90 text-emerald-100 border border-emerald-500/50 space-y-2">
+                    <p>{m.text}</p>
+                    <a
+                      href="mailto:koraclesupport@gmail.com?subject=K-Oracle%20Support%20%2F%20Billing%20Inquiry"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500 text-black font-black text-xs hover:bg-emerald-400 transition-colors"
+                    >
+                      <Mail size={14} /> Contact Human Support (koraclesupport@gmail.com)
+                    </a>
+                  </div>
+                ) : (
+                  <div className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                    m.role === 'user'
+                      ? isHanji
+                        ? 'bg-[#1D1A16] text-[#FAF4E8] font-bold rounded-br-none'
+                        : 'bg-yellow-500 text-black font-bold rounded-br-none'
+                      : isHanji
+                      ? 'bg-white text-[#2A241E] border border-[#DFD2B8] rounded-bl-none'
+                      : 'bg-zinc-800/90 text-zinc-200 border border-yellow-500/20 rounded-bl-none'
+                  }`}>
+                    {m.text}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -580,7 +765,11 @@ export default function DeepDiveReport({ lang = "en" }) {
                 key={preset}
                 type="button"
                 onClick={() => setOracleInput(preset)}
-                className="text-xs px-3 py-1.5 rounded-full bg-zinc-800 hover:bg-zinc-700 text-yellow-300 border border-yellow-500/20 transition-colors"
+                className={`text-xs px-3 py-1.5 rounded-full border transition-colors ${
+                  isHanji
+                    ? 'bg-[#FAF4E8] hover:bg-[#EFE5D1] text-[#B42C25] border-[#DFD2B8]'
+                    : 'bg-zinc-800 hover:bg-zinc-700 text-yellow-300 border-yellow-500/20'
+                }`}
               >
                 {preset}
               </button>
@@ -593,11 +782,19 @@ export default function DeepDiveReport({ lang = "en" }) {
               value={oracleInput}
               onChange={(e) => setOracleInput(e.target.value)}
               placeholder={isKo ? '사주 마스터에게 추가 질문을 입력하세요...' : 'Ask the Saju Master (e.g. Career change in 2027?)...'}
-              className="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-yellow-500"
+              className={`flex-1 border rounded-xl px-4 py-3 text-sm focus:outline-none ${
+                isHanji
+                  ? 'bg-[#FAF6EE] border-[#D8C9AB] text-[#1D1A16] focus:border-[#B42C25]'
+                  : 'bg-zinc-900 border-zinc-700 text-white focus:border-yellow-500'
+              }`}
             />
             <button
               type="submit"
-              className="px-5 py-3 bg-yellow-500 hover:bg-yellow-400 text-black font-black rounded-xl flex items-center gap-2 text-sm transition-colors"
+              className={`px-5 py-3 font-black rounded-xl flex items-center gap-2 text-sm transition-colors ${
+                isHanji
+                  ? 'bg-[#B42C25] hover:bg-[#96221C] text-white'
+                  : 'bg-yellow-500 hover:bg-yellow-400 text-black'
+              }`}
             >
               <Send size={16} /> {isKo ? '질문' : 'Ask'}
             </button>
@@ -633,7 +830,11 @@ export default function DeepDiveReport({ lang = "en" }) {
             window.URL.revokeObjectURL(url);
           }}
           disabled={isGenerating || error}
-          className="w-full py-5 bg-zinc-100 text-zinc-900 rounded-2xl font-black text-lg hover:bg-white flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 transition-colors shadow-[0_0_30px_rgba(255,255,255,0.2)] disabled:opacity-50"
+          className={`w-full py-5 rounded-2xl font-black text-lg flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 transition-colors disabled:opacity-50 ${
+            isHanji
+              ? 'bg-[#1D1A16] text-[#FAF4E8] hover:bg-black shadow-xl'
+              : 'bg-zinc-100 text-zinc-900 hover:bg-white shadow-[0_0_30px_rgba(255,255,255,0.2)]'
+          }`}
         >
           <Download size={22} className="mb-1 sm:mb-0" />
           <span className="text-center leading-tight">Download Premium PDF Masterplan</span>

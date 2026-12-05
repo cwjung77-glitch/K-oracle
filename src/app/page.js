@@ -477,11 +477,13 @@ export default function OracleLanding() {
             <span className="text-2xl font-black tracking-widest text-zinc-100 drop-shadow-md">K-ORACLE</span>
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 mt-4 mb-2 text-zinc-400 text-sm font-semibold">
               <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-              <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
-              <Link href="/contact" className="hover:text-white transition-colors">Contact Us</Link>
+              <Link href="/terms" className="hover:text-white transition-colors">Terms &amp; Refund Policy</Link>
+              <Link href="/contact" className="hover:text-white transition-colors">Contact &amp; Human Support</Link>
             </div>
             <p className="text-zinc-500 text-sm mt-2">&copy; {new Date().getFullYear()} K-Oracle. All rights reserved.</p>
-            <p className="text-zinc-600 text-xs mt-1 max-w-sm text-center md:text-left">Disclaimer: For entertainment purposes only. Does not constitute financial, legal, or medical advice.</p>
+            <p className="text-zinc-500 text-xs mt-1 max-w-md text-center md:text-left leading-relaxed">
+              Automated AI-generated digital cultural entertainment reports (not live human counseling). One-time payments processed securely via Gumroad. Does not constitute financial, legal, or medical advice.
+            </p>
           </div>
 
           <div className="flex flex-col items-center md:items-end text-sm text-zinc-400">
