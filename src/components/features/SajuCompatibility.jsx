@@ -70,10 +70,11 @@ export default function SajuCompatibility({ onUnlockPremium }) {
   const [timeUnknown, setTimeUnknown] = useState(false);
   const [gender, setGender] = useState('female');
 
-  // Benchmarked from /v23/ & /v33/: Manseryeok Precision Controls + Oracle Voice Persona + Multi-Profile Local Archive
+  // Benchmarked from /v23/ & /v33/ & ShMjK-Emhc8: Manseryeok Precision Controls + Oracle Voice Persona + Fixed-Choice Safe Focus Topic + Multi-Profile Local Archive
   const [useTrueSolarTime, setUseTrueSolarTime] = useState(true);
   const [useYajasi, setUseYajasi] = useState(true);
   const [persona, setPersona] = useState('royal');
+  const [focusTopic, setFocusTopic] = useState('turning_point');
   const [savedProfiles, setSavedProfiles] = useState([]);
 
   const [matchType, setMatchType] = useState('idol');
@@ -97,6 +98,7 @@ export default function SajuCompatibility({ onUnlockPremium }) {
       setUseTrueSolarTime(localStorage.getItem('useTrueSolarTime') !== 'false');
       setUseYajasi(localStorage.getItem('useYajasi') !== 'false');
       setPersona(localStorage.getItem('oraclePersona') || 'royal');
+      setFocusTopic(localStorage.getItem('oracleFocusTopic') || 'turning_point');
 
       try {
         const stored = JSON.parse(localStorage.getItem('kOracleProfiles') || '[]');
@@ -240,6 +242,7 @@ export default function SajuCompatibility({ onUnlockPremium }) {
     localStorage.setItem('useTrueSolarTime', String(useTrueSolarTime));
     localStorage.setItem('useYajasi', String(useYajasi));
     localStorage.setItem('oraclePersona', persona);
+    localStorage.setItem('oracleFocusTopic', focusTopic);
 
     const targetName = targetObj.name;
     const targetDob = targetObj.dob;
@@ -583,27 +586,69 @@ export default function SajuCompatibility({ onUnlockPremium }) {
               </div>
 
               <div className="space-y-1.5 w-full lg:w-auto">
-                <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Oracle Reading Voice (해석 말투)</div>
+                <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">Oracle Reading Voice (해석 인물 · 말투)</div>
                 <div className="grid grid-cols-3 gap-1.5">
                   {[
-                    { id: 'royal', label: '👑 Royal Joseon' },
-                    { id: 'cheongdam', label: '🔮 Cheongdam' },
-                    { id: 'genz', label: '⚡ Gen-Z Bestie' },
+                    { id: 'royal', label: '👑 Royal Joseon', img: '/images/report/persona-royal.jpg' },
+                    { id: 'cheongdam', label: '🔮 Cheongdam', img: '/images/report/persona-cheongdam.jpg' },
+                    { id: 'genz', label: '⚡ Gen-Z Bestie', img: '/images/report/persona-genz.jpg' },
                   ].map((opt) => (
                     <button
                       key={opt.id}
                       type="button"
-                      onClick={() => setPersona(opt.id)}
-                      className={`px-2.5 py-2 rounded-xl text-[11px] font-bold border transition-all ${
+                      onClick={() => {
+                        setPersona(opt.id);
+                        localStorage.setItem('oraclePersona', opt.id);
+                      }}
+                      className={`px-2.5 py-2 rounded-xl text-[11px] font-bold border transition-all flex items-center justify-center gap-1.5 ${
                         persona === opt.id
-                          ? 'bg-yellow-500/20 border-yellow-400 text-yellow-300'
+                          ? 'bg-yellow-500/20 border-yellow-400 text-yellow-300 shadow-[0_0_15px_rgba(234,179,8,0.2)]'
                           : 'bg-zinc-900 border-white/10 text-zinc-400 hover:text-white'
                       }`}
                     >
-                      {opt.label}
+                      <img src={opt.img} alt={opt.label} className="w-5 h-5 rounded-full object-cover border border-white/20 shrink-0" />
+                      <span>{opt.label}</span>
                     </button>
                   ))}
                 </div>
+              </div>
+            </div>
+
+            {/* NEW BENCHMARKED BAR (ShMjK-Emhc8): Bounded Fixed-Choice Focus Selector (No Risky Open Free-Text) */}
+            <div className="bg-black/45 border border-white/10 rounded-2xl p-4 sm:p-5 text-left space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+                  Primary Reading Focus (핵심 고민 선택 · 고정형 안전 선택지)
+                </div>
+                <span className="text-[10px] font-mono text-emerald-400/90">Tailored safely to your chart</span>
+              </div>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                {[
+                  { id: 'turning_point', icon: '🌅', label: '2026-27 Turning Point', sub: '인생 전환점 · 대운' },
+                  { id: 'love_reunion', icon: '💘', label: 'Love & Peach Blossom', sub: '연애 · 재회 · 도화' },
+                  { id: 'wealth_career', icon: '💰', label: 'Wealth & Career Pivot', sub: '재물운 · 이직 · 사업' },
+                  { id: 'self_glow', icon: '✨', label: 'Energy & Aura Reset', sub: '나만의 강점 · 개운' },
+                ].map((chip) => (
+                  <button
+                    key={chip.id}
+                    type="button"
+                    onClick={() => {
+                      setFocusTopic(chip.id);
+                      localStorage.setItem('oracleFocusTopic', chip.id);
+                    }}
+                    className={`p-3 rounded-xl border text-left transition-all ${
+                      focusTopic === chip.id
+                        ? 'bg-violet-600/25 border-violet-400 text-white shadow-[0_0_15px_rgba(139,92,246,0.25)]'
+                        : 'bg-zinc-900/80 border-white/10 text-zinc-400 hover:border-white/25 hover:text-zinc-200'
+                    }`}
+                  >
+                    <div className="text-xs font-black flex items-center gap-1.5">
+                      <span>{chip.icon}</span>
+                      <span>{chip.label}</span>
+                    </div>
+                    <div className="text-[10px] text-zinc-400 mt-0.5">{chip.sub}</div>
+                  </button>
+                ))}
               </div>
             </div>
 

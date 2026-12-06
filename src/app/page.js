@@ -11,7 +11,7 @@ import DailyFortune from '../components/features/DailyFortune';
 
 import LoginModal from '../components/features/LoginModal';
 import Link from 'next/link';
-import { Sparkles, Moon, Palette, Zap, Lock, Mail, User } from 'lucide-react';
+import { Sparkles, Moon, Palette, Zap, Lock, Mail, User, BookOpen, X, KeyRound } from 'lucide-react';
 
 export default function OracleLanding() {
   const [activeTab, setActiveTab] = useState('saju');
@@ -19,6 +19,9 @@ export default function OracleLanding() {
   const [hasPaid, setHasPaid] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState('bundle');
   const [showLogin, setShowLogin] = useState(false);
+  const [showVault, setShowVault] = useState(false);
+  const [lookupOrderId, setLookupOrderId] = useState('');
+  const [lookupMsg, setLookupMsg] = useState('');
   const [lang, setLang] = useState('en');
   const [logoClicks, setLogoClicks] = useState(0);
   const [showKo, setShowKo] = useState(false);
@@ -113,11 +116,26 @@ export default function OracleLanding() {
               <Link href="/blog" className="text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition-colors">Blog</Link>
             </nav>
           </div>
-          <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                setLookupMsg('');
+                setShowVault(true);
+              }}
+              className="px-2.5 sm:px-3.5 py-1.5 flex items-center gap-1.5 text-[10px] sm:text-xs font-bold tracking-wide bg-zinc-900/90 text-amber-300 border border-amber-400/40 rounded-full hover:bg-amber-400/15 transition-colors whitespace-nowrap"
+              title={lang === 'ko' ? '내가 구매한 리포트 열기' : 'Open My Purchased Reports'}
+            >
+              <BookOpen size={13} />
+              <span className="hidden md:inline">{lang === 'ko' ? '구매한 리포트' : 'My Reports'}</span>
+              {recentHistory.length > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-black text-[10px] font-black">{recentHistory.length}</span>
+              )}
+            </button>
             <LanguageSwitcher lang={lang} setLang={setLang} showKo={showKo} />
             <button
               onClick={() => setShowLogin(true)}
-              className="w-8 h-8 sm:w-auto sm:h-auto sm:px-6 sm:py-2 flex items-center justify-center text-[10px] sm:text-xs font-bold tracking-widest bg-white text-black rounded-full hover:bg-zinc-200 transition-colors uppercase whitespace-nowrap"
+              className="w-8 h-8 sm:w-auto sm:h-auto sm:px-5 sm:py-2 flex items-center justify-center text-[10px] sm:text-xs font-bold tracking-widest bg-white text-black rounded-full hover:bg-zinc-200 transition-colors uppercase whitespace-nowrap"
             >
               <span className="hidden sm:inline">Log In</span>
               <User size={14} className="sm:hidden" />
@@ -513,6 +531,161 @@ export default function OracleLanding() {
         isOpen={showLogin}
         onClose={() => setShowLogin(false)}
       />
+
+      {/* NEW BENCHMARKED FEATURE (ShMjK-Emhc8): Purchased Report Recovery Vault (내가 구매한 리포트 · 주문번호 복구) */}
+      {showVault && (
+        <div className="fixed inset-0 z-[100] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="w-full max-w-lg rounded-3xl bg-[#121216] border border-amber-400/30 shadow-2xl p-6 sm:p-8 text-left relative animate-in fade-in zoom-in-95 duration-200">
+            <button
+              type="button"
+              onClick={() => setShowVault(false)}
+              className="absolute top-5 right-5 p-2 rounded-full bg-zinc-900 text-zinc-400 hover:text-white transition-colors"
+              aria-label="Close vault"
+            >
+              <X size={18} />
+            </button>
+
+            <div className="flex items-center gap-2.5 mb-2">
+              <div className="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-amber-300">
+                <BookOpen size={18} />
+              </div>
+              <div>
+                <h3 className="text-lg sm:text-xl font-black text-white">
+                  {lang === 'ko' ? '내가 구매한 리포트 보관함' : 'My Purchased Reports Vault'}
+                </h3>
+                <p className="text-xs text-zinc-400">
+                  {lang === 'ko' ? '이 기기에 저장된 VIP 풀이서 재열람 및 주문번호 복구' : 'Reopen saved VIP scrolls on this device or recover via Order ID'}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 space-y-2.5 max-h-56 overflow-y-auto">
+              {recentHistory.length > 0 ? (
+                recentHistory.map((item, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      if (item.type === 'saju') {
+                        const parts = (item.cacheKey || '').split('_');
+                        localStorage.setItem('purchasedPlan', item.plan || parts[1] || 'bundle');
+                        if (item.dob || parts[2]) localStorage.setItem('userDob', item.dob || parts[2]);
+                        if (item.name || parts[3]) localStorage.setItem('userName', item.name || parts[3]);
+                        if (item.persona) localStorage.setItem('oraclePersona', item.persona);
+                        if (item.focusTopic) localStorage.setItem('oracleFocusTopic', item.focusTopic);
+                        localStorage.setItem('idolName', item.idolName || parts[4] || '');
+                        setActiveTab('saju');
+                        localStorage.setItem('purchasedProduct', 'saju');
+                      } else {
+                        if (item.tone) localStorage.setItem('userPersonalColor', item.tone);
+                        if (item.dob) localStorage.setItem('userDob', item.dob);
+                        setActiveTab('beauty');
+                        localStorage.setItem('purchasedProduct', 'beauty');
+                      }
+                      localStorage.setItem('hasPaid', 'true');
+                      setHasPaid(true);
+                      setShowVault(false);
+                      setTimeout(() => {
+                        document.getElementById('premium-report')?.scrollIntoView({ behavior: 'smooth' });
+                      }, 300);
+                    }}
+                    className="w-full p-3.5 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800 border border-white/10 flex items-center justify-between gap-3 transition-colors text-left"
+                  >
+                    <div>
+                      <div className="text-sm font-black text-white">
+                        {item.type === 'saju' && item.plan === 'compatibility'
+                          ? `${item.name} ❤️ ${item.idolName}`
+                          : item.name}
+                      </div>
+                      <div className="text-[11px] text-zinc-400 mt-0.5 flex items-center gap-2">
+                        <span>{item.type === 'saju' ? 'VIP Saju Scroll' : 'K-Beauty Masterplan'}</span>
+                        {item.orderId && <span className="font-mono text-amber-300/90">• {item.orderId}</span>}
+                      </div>
+                    </div>
+                    <span className="text-xs font-bold text-amber-300 shrink-0">{lang === 'ko' ? '열기 →' : 'Open →'}</span>
+                  </button>
+                ))
+              ) : (
+                <div className="p-4 rounded-2xl bg-zinc-900/60 border border-white/5 text-xs text-zinc-400 leading-relaxed">
+                  {lang === 'ko'
+                    ? '이 브라우저에 저장된 구매 리포트가 아직 없습니다. 다른 기기에서 결제하셨다면 아래 주문번호/영수증 복구를 이용하세요.'
+                    : 'No VIP reports saved in this browser yet. If you purchased on another device, enter your Order ID or Gumroad receipt below.'}
+                </div>
+              )}
+            </div>
+
+            {/* Order Number Recovery Lookup ("주문번호로 열기") */}
+            <div className="mt-5 pt-5 border-t border-white/10">
+              <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-400 mb-2 flex items-center gap-1.5">
+                <KeyRound size={12} className="text-amber-300" />
+                {lang === 'ko' ? '주문번호로 열기 (KO-... 또는 Gumroad 영수증 번호)' : 'Open by Order ID (KO-... or Gumroad Receipt #)'}
+              </label>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const code = lookupOrderId.trim();
+                  if (!code) return;
+                  const match = recentHistory.find(
+                    (h) => (h.orderId && h.orderId.toLowerCase() === code.toLowerCase()) || (h.name && h.name.toLowerCase() === code.toLowerCase())
+                  );
+                  if (match) {
+                    if (match.type === 'saju') {
+                      localStorage.setItem('purchasedPlan', match.plan || 'bundle');
+                      if (match.dob) localStorage.setItem('userDob', match.dob);
+                      if (match.name) localStorage.setItem('userName', match.name);
+                      setActiveTab('saju');
+                      localStorage.setItem('purchasedProduct', 'saju');
+                    } else {
+                      if (match.tone) localStorage.setItem('userPersonalColor', match.tone);
+                      setActiveTab('beauty');
+                      localStorage.setItem('purchasedProduct', 'beauty');
+                    }
+                    localStorage.setItem('hasPaid', 'true');
+                    setHasPaid(true);
+                    setShowVault(false);
+                    setTimeout(() => {
+                      document.getElementById('premium-report')?.scrollIntoView({ behavior: 'smooth' });
+                    }, 300);
+                  } else {
+                    setLookupMsg(
+                      lang === 'ko'
+                        ? `현재 기기에서 '${code}' 기록을 찾지 못했습니다. 기기를 변경하신 경우 아래 버튼으로 전담 고객센터에 영수증 이메일을 보내주시면 즉시 복구 링크를 발송해 드립니다.`
+                        : `Order '${code}' was not found on this browser. Switched devices? Email your Gumroad receipt below for instant human recovery.`
+                    );
+                  }
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  type="text"
+                  value={lookupOrderId}
+                  onChange={(e) => setLookupOrderId(e.target.value)}
+                  placeholder="e.g. KO-M9X4K2 or Gumroad #"
+                  className="flex-1 bg-zinc-900 border border-zinc-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black text-xs shrink-0 transition-colors"
+                >
+                  {lang === 'ko' ? '열기' : 'Recover'}
+                </button>
+              </form>
+
+              {lookupMsg && (
+                <div className="mt-3 p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/30 text-xs text-emerald-100 space-y-2">
+                  <p>{lookupMsg}</p>
+                  <a
+                    href={`mailto:koraclesupport@gmail.com?subject=${encodeURIComponent(`K-Oracle Report Recovery (${lookupOrderId.trim()})`)}`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 text-black font-black text-[11px] hover:bg-emerald-400 transition-colors"
+                  >
+                    <Mail size={12} /> Request Instant Recovery (koraclesupport@gmail.com)
+                  </a>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

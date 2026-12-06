@@ -13,6 +13,13 @@ Speak with razor-sharp, chic, luxurious Seoul insider authority—as if advising
 Speak with witty, warm, brutally honest modern energy that feels like your smartest K-Pop stan best friend decoding your birth chart over iced Americanos. Keep every truth bomb punchy, relatable, and screenshot-worthy—while preserving 100% authentic Korean Saju accuracy.`,
 };
 
+const FOCUS_TOPIC_MAP = {
+  turning_point: '2026-2027 Major Life Turning Point & Destiny Momentum (인생 전환점 · 대운 도약)',
+  love_reunion: 'Love, Peach Blossom Attraction & Karmic Relationship Timing (연애 · 재회 · 도화살)',
+  wealth_career: 'Wealth Expansion, Career Pivot & Financial Breakthrough (재물운 · 이직 · 사업 돌파)',
+  self_glow: 'Inner Balance, K-Pop Idol Synergy & Personal Energy Renewal (나만의 강점 · 에너지 리셋)',
+};
+
 export async function POST(req) {
   try {
     const body = await req.json();
@@ -25,9 +32,12 @@ export async function POST(req) {
       idolName: bodyIdolName,
       dailyVibe,
       persona = 'royal',
+      focusTopic = 'turning_point',
       useTrueSolarTime = true,
       useYajasi = true,
     } = body;
+
+    const focusLabel = FOCUS_TOPIC_MAP[focusTopic] || FOCUS_TOPIC_MAP.turning_point;
 
     const { getKoreanSaju } = require('../../../utils/sajuCalculator');
     let exactSajuInfo = '';
@@ -72,6 +82,8 @@ export async function POST(req) {
         pdfUrl: '',
         userElement,
         persona,
+        focusTopic,
+        focusLabel,
         sajuChart: calculatedSaju,
         archetype: `The Sovereign ${userElement} Star`,
         poeticHook: 'Your four pillars align like constellations over Seoul, turning past trials into unstoppable momentum.',
@@ -79,7 +91,7 @@ export async function POST(req) {
       });
     }
 
-    const cacheKey = `saju:v3:${userName}:${birthData}:${gender}:${lang}:${plan}:${persona}:${useTrueSolarTime}:${useYajasi}:${bodyIdolName || ''}`;
+    const cacheKey = `saju:v4:${userName}:${birthData}:${gender}:${lang}:${plan}:${persona}:${focusTopic}:${useTrueSolarTime}:${useYajasi}:${bodyIdolName || ''}`;
     if (redis) {
       try {
         const cachedData = await redis.get(cacheKey);
@@ -103,6 +115,7 @@ export async function POST(req) {
     }
 
     const commonRules = `${personaInstruction}
+  USER SELECTED FOCUS (BOUNDED CONTEXT): ${focusLabel}. Tailor your insights and concrete action steps specifically toward this chosen focus—and acknowledge transparently that this focus was chosen by the user, not guessed from their birth date.
   ACTIONABLE SOLUTION RULE (CRITICAL): Never give abstract textbook theory alone. For every insight, include a concrete, real-world action the reader can execute this week or month (timing, communication habit, environment cue, or decision filter).
   GLOBAL ACCESSIBILITY RULE: Translate ancient Korean Saju concepts into vivid, cinematic metaphors.
   LEGAL & COMPLIANCE RULE: Frame guidance as an AI-generated cultural entertainment & self-reflection report. NEVER give definitive medical, legal, or financial investment commands.
@@ -232,6 +245,8 @@ Language: ${targetLanguage}.`;
       pdfUrl: '',
       userElement,
       persona,
+      focusTopic,
+      focusLabel,
       sajuChart: calculatedSaju,
       archetype: parsedArchetype,
       poeticHook: parsedPoeticHook,
