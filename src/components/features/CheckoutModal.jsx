@@ -12,12 +12,12 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess, activeTab, s
   const isBeauty = activeTab === 'beauty';
   const isDaily = activeTab === 'daily';
 
-  let productName = "26+27 VIP Masterplan";
+  let productName = "2027 + 10-Yr Daewoon VIP";
   let price = "$11.99";
-  let originalPrice = "$24.99";
+  let originalPrice = "$29.99";
   let deliverables = [
-    "30+ Page Custom Four Pillars PDF & Web Report",
-    "15-Month Energy Heatmap (Q4 2026 + Full 2027)",
+    "Full 2027 + 80-Year Daewoon Timeline (8 Cycles)",
+    "30+ Page Hanji Editorial VIP PDF & 7-Day Rituals",
     "3D Holographic 2027 Amulet + 1:1 Master Q&A",
   ];
 
@@ -40,12 +40,12 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess, activeTab, s
       "Downloadable High-Res Lucky Lock-Screen Amulet",
     ];
   } else if (selectedPlan === 'q4') {
-    productName = "2026 Q4 Destiny Finale";
+    productName = "Quick-Start & 1:1 Chemistry";
     price = "$4.99";
-    originalPrice = "$9.99";
+    originalPrice = "$11.99";
     deliverables = [
-      "Oct – Dec 2026 Exact Four Pillars Forecast",
-      "Wealth, Career & Romance Risk Windows",
+      "Exact Four Pillars + Dec Reset & Q1 2027 Guide",
+      "1:1 Idol / Partner Karma Chemistry Breakdown",
       "Instant Access + 1:1 Follow-Up Consultation",
     ];
   } else if (selectedPlan === 'compatibility') {

@@ -151,7 +151,7 @@ Section 1 MUST begin with the following exact data markers before the text:
 [ELEMENTS: Wood XX%, Fire XX%, Earth XX%, Metal XX%, Water XX%] (Must sum to 100%)
 
 Use [CATEGORY: Section Title] markers for major sub-sections.
-Section 1: "26+27 VIP Masterplan". Break down their exact Four Pillars and Day Master (${calculatedSaju?.dayMaster || userElement}). Give specific month-by-month turning points for Q4 2026 and 2027 plus concrete practical actions to seize each window.
+Section 1: "2027 + 10-Year Daewoon VIP Masterplan". Break down their exact Four Pillars, Day Master (${calculatedSaju?.dayMaster || userElement}), and 10-Year Daewoon trajectory. Give specific month-by-month turning points across 2027 plus concrete practical actions to seize each window.
 |||
 Section 2: "Hidden Karma, Wealth & Love Matrix". Reveal deep truths about their karmic strengths, wealth expansion windows, romantic red flags, and a concrete 3-step lifestyle ritual to balance their elemental chart.
 

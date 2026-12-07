@@ -298,7 +298,7 @@ export default function DeepDiveReport({ lang = "en" }) {
   const [oracleInput, setOracleInput] = useState('');
 
   const plan = typeof window !== 'undefined' ? localStorage.getItem("purchasedPlan") || "bundle" : "bundle";
-  const displayYear = plan === 'compatibility' ? 'Cosmic Chemistry' : plan === 'fullyear' ? '2027' : plan === 'bundle' ? '2026-2027' : '2026';
+  const displayYear = plan === 'compatibility' ? 'Cosmic Chemistry' : plan === 'fullyear' ? '2027' : plan === 'q4' ? '2027 Q1' : '2027 + 10-Yr Daewoon';
   const isCompatibility = plan === "compatibility";
 
   useEffect(() => {
@@ -1180,12 +1180,8 @@ export default function DeepDiveReport({ lang = "en" }) {
                   let seed = Math.abs(hash);
                   let monthsData = [];
                   if (plan === 'q4') {
-                    const mNames = isKo ? ['10월', '11월', '12월'] : ['Oct', 'Nov', 'Dec'];
-                    monthsData = mNames.map((m, i) => ({ m, y: 2026, idx: i + 9 }));
-                  } else if (plan === 'bundle') {
-                    const m26Names = isKo ? ['26년 10월', '11월', '12월'] : ['Oct 26', 'Nov 26', 'Dec 26'];
-                    const m27Names = isKo ? ['27년 1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'] : ['Jan 27', 'Feb 27', 'Mar 27', 'Apr 27', 'May 27', 'Jun 27', 'Jul 27', 'Aug 27', 'Sep 27', 'Oct 27', 'Nov 27', 'Dec 27'];
-                    monthsData = [...m26Names.map((m, i) => ({ m, y: 2026, idx: i + 9 })), ...m27Names.map((m, i) => ({ m, y: 2027, idx: i }))];
+                    const mNames = isKo ? ['26년 12월', '27년 1월', '2월', '3월'] : ['Dec 26', 'Jan 27', 'Feb 27', 'Mar 27'];
+                    monthsData = mNames.map((m, i) => ({ m, y: i === 0 ? 2026 : 2027, idx: i === 0 ? 11 : i - 1 }));
                   } else {
                     const mNames = isKo ? ['1월', '2월', '3월', '4월', '5월', '6월', '7월', '8월', '9월', '10월', '11월', '12월'] : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
                     monthsData = mNames.map((m, i) => ({ m, y: 2027, idx: i }));
