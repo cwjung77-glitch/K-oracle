@@ -6,8 +6,10 @@ import remarkGfm from 'remark-gfm';
 import {
   Lock, Sparkles, HeartPulse, Activity, Download, Flame,
   MessageSquare, Send, Palette, Compass, Sun, Moon, CalendarClock,
-  Mail, Volume2, VolumeX, Type, CheckSquare, Square, BookOpen, ShieldCheck
+  Mail, Volume2, VolumeX, Type, CheckSquare, Square, BookOpen, ShieldCheck,
+  Share2, Image as ImageIcon
 } from 'lucide-react';
+import { toPng } from 'html-to-image';
 import CosmicLoader from '../ui/CosmicLoader';
 import HolographicTalismanCard from '../ui/HolographicTalismanCard';
 
@@ -277,6 +279,7 @@ export default function DeepDiveReport({ lang = "en" }) {
   const [paperTheme, setPaperTheme] = useState('hanji');
   const [largeText, setLargeText] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isSavingAmulet, setIsSavingAmulet] = useState(false);
   const [selectedDaewoonIdx, setSelectedDaewoonIdx] = useState(1);
   const [completedDays, setCompletedDays] = useState([]);
   const [persona, setPersona] = useState(() =>
@@ -920,19 +923,96 @@ export default function DeepDiveReport({ lang = "en" }) {
               </h4>
             </div>
 
-            <HolographicTalismanCard
-              element={userElem}
-              talisman={getPersonalTalisman(userNameDisplay, userDobDisplay)}
-              userName={userNameDisplay}
-              userDayMaster={reportData?.sajuChart?.dayMaster || `${userElem} Day Master`}
-              score={98}
-              isLegendary={true}
-              editionLabel="K-ORACLE // 2027 VIP MASTER"
-              size="large"
-            />
-            <p className={`text-sm mt-5 text-center max-w-md px-4 ${isHanji ? 'text-[#6E6254]' : 'text-zinc-500'}`}>
+            <div id="vip-holographic-amulet-capture" className="p-4 rounded-3xl bg-[#07070b] inline-flex flex-col items-center">
+              <HolographicTalismanCard
+                element={userElem}
+                talisman={getPersonalTalisman(userNameDisplay, userDobDisplay)}
+                userName={userNameDisplay}
+                userDayMaster={reportData?.sajuChart?.dayMaster || `${userElem} Day Master`}
+                score={98}
+                isLegendary={true}
+                editionLabel="K-ORACLE // 2027 VIP MASTER"
+                size="large"
+              />
+            </div>
+
+            <p className={`text-sm mt-4 text-center max-w-md px-4 ${isHanji ? 'text-[#6E6254]' : 'text-zinc-500'}`}>
               Tap the amulet to flip to your Secret Royal Manseryeok Decree, or toggle 360° Slow Spin mode.
             </p>
+
+            {/* Save Amulet Image & Share on X Buttons */}
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <button
+                type="button"
+                disabled={isSavingAmulet}
+                onClick={async () => {
+                  const el = document.getElementById('vip-holographic-amulet-capture');
+                  if (!el) return;
+                  setIsSavingAmulet(true);
+                  try {
+                    const dataUrl = await toPng(el, {
+                      cacheBust: true,
+                      pixelRatio: 2,
+                      backgroundColor: '#07070b',
+                    });
+                    const res = await fetch('/api/download-image', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ dataUrl }),
+                    });
+                    const blob = res.ok ? await res.blob() : null;
+                    const url = blob ? window.URL.createObjectURL(blob) : dataUrl;
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `k-oracle-2027-amulet-${userNameDisplay.replace(/\s+/g, '-')}.jpg`;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    if (blob) window.URL.revokeObjectURL(url);
+                  } catch (err) {
+                    console.error('Amulet download error:', err);
+                    alert(isKo ? '이미지 저장에 실패했습니다. 다시 시도해 주세요.' : 'Failed to save amulet image. Please try again.');
+                  } finally {
+                    setIsSavingAmulet(false);
+                  }
+                }}
+                className={`px-5 py-3 rounded-xl font-black text-xs sm:text-sm flex items-center gap-2 transition-all shadow-lg disabled:opacity-60 ${
+                  isHanji
+                    ? 'bg-[#B42C25] hover:bg-[#96221C] text-white'
+                    : 'bg-gradient-to-r from-yellow-400 to-amber-500 hover:from-yellow-300 hover:to-amber-400 text-black'
+                }`}
+              >
+                <ImageIcon size={16} />
+                {isSavingAmulet
+                  ? (isKo ? '부적 저장 중...' : 'Saving Amulet...')
+                  : (isKo ? '부적 이미지 저장 (인스타/잠금화면)' : 'Save Amulet Image (IG / Wallpaper)')}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const tal = getPersonalTalisman(userNameDisplay, userDobDisplay);
+                  const dm = reportData?.sajuChart?.dayMaster || `${userElem} Day Master`;
+                  const text = isKo
+                    ? `나의 2027 K-Oracle VIP 3D 홀로그램 부적 [${tal.text} · ${tal.en}] 🔮 내 사주 일간은 ${dm}!`
+                    : `Just unlocked my 2027 K-Oracle 3D Holographic Saju Amulet: ${tal.text} (${tal.en}) ✨ Day Master: ${dm}!`;
+                  const url = 'https://www.thekoracle.com';
+                  window.open(
+                    `https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}&hashtags=KOracle,KoreanSaju,2027Fortune`,
+                    '_blank',
+                    'noopener,noreferrer'
+                  );
+                }}
+                className={`px-5 py-3 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-2 border transition-colors ${
+                  isHanji
+                    ? 'bg-[#1D1A16] hover:bg-black text-[#FAF4E8] border-[#1D1A16]'
+                    : 'bg-zinc-900 hover:bg-black text-white border-white/15'
+                }`}
+              >
+                <Share2 size={15} />
+                {isKo ? 'X (트위터) 자랑하기' : 'Share Amulet on X'}
+              </button>
+            </div>
           </section>
         )}
 
