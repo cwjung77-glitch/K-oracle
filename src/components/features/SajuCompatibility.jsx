@@ -830,57 +830,187 @@ export default function SajuCompatibility({ onUnlockPremium }) {
               </button>
             </div>
 
-            {/* NEW BENCHMARKED EXPORT (/v23/ Stage 9): Offscreen 1080x1080 1:1 Joseon Hanji Myeongsik Folio Card */}
+            {/* UPGRADED MUSEUM-GRADE 1080x1080 1:1 Joseon Royal Folio Card (조선 궁중 명리 화첩) */}
             <div className="fixed top-0 left-[-9999px] z-[-10] pointer-events-none">
-              <div id="square-folio-card" className="w-[1080px] h-[1080px] bg-[#FAF4E8] text-[#1D1A16] p-14 flex flex-col justify-between relative border-[16px] border-[#1D1A16]">
-                <div className="absolute inset-6 border-2 border-[#C8B799] pointer-events-none" />
-                <div className="flex justify-between items-start relative z-10 border-b-2 border-[#D8C9AB] pb-6">
-                  <div>
-                    <div className="text-xl font-mono tracking-[0.35em] text-[#B42C25] font-bold uppercase">K-ORACLE • 朝鮮命理畫帖</div>
-                    <div className="text-5xl font-black tracking-tight mt-2">{(userName || 'YOU').toUpperCase()} &amp; {matchType === 'idol' ? selectedIdolName : customName}</div>
-                  </div>
-                  <div className="w-24 h-24 rounded-md bg-[#B42C25] border-4 border-[#8E1E19] flex flex-col items-center justify-center text-[#FAF4E8] font-serif font-black text-3xl leading-none">
-                    <span>天命</span>
-                    <span>之印</span>
-                  </div>
+              <div
+                id="square-folio-card"
+                className="w-[1080px] h-[1080px] bg-[#F8F1E1] text-[#1C1915] flex flex-col justify-between relative overflow-hidden border-[18px] border-[#181A24]"
+                style={{
+                  backgroundImage:
+                    'radial-gradient(circle at 20% 20%, rgba(212,162,60,0.09) 0%, transparent 45%), radial-gradient(circle at 82% 80%, rgba(180,44,37,0.08) 0%, transparent 48%)',
+                }}
+              >
+                {/* Delicate Obangsaek (오방색) Top & Bottom Ceremonial Silk Trim */}
+                <div className="w-full h-3 flex relative z-20">
+                  <div className="flex-1 bg-[#1E2E52]" />
+                  <div className="flex-1 bg-[#B42C25]" />
+                  <div className="flex-1 bg-[#D4A23C]" />
+                  <div className="flex-1 bg-[#2E6F64]" />
+                  <div className="flex-1 bg-[#181A24]" />
                 </div>
 
-                <div className="my-auto grid grid-cols-2 gap-10 items-center relative z-10 py-6">
-                  <div className="bg-white border-2 border-[#DFD2B8] rounded-3xl p-8 text-center shadow-sm">
-                    <div className="text-xl font-bold uppercase tracking-widest text-[#7A6F61] mb-2">COSMIC RESONANCE</div>
-                    <div className="text-[128px] leading-none font-black text-[#B42C25]">{result.score}%</div>
-                    <div className="text-2xl font-black uppercase tracking-widest mt-4">{result.relationship}</div>
-                    <div className="mt-6 pt-6 border-t border-[#E8DEC8] text-4xl font-serif font-black text-[#1D1A16]">
-                      {result.talisman.text} • {result.talisman.en}
-                    </div>
-                  </div>
+                {/* Inner Double Hairline Gold Frame + 4 Traditional Corner Ornaments */}
+                <div className="absolute inset-8 border border-[#CBB894] pointer-events-none z-10" />
+                <div className="absolute inset-10 border border-[#DFD2B7] pointer-events-none z-10" />
+                <div className="absolute top-8 left-8 w-10 h-10 border-t-[4px] border-l-[4px] border-[#B42C25] z-20" />
+                <div className="absolute top-8 right-8 w-10 h-10 border-t-[4px] border-r-[4px] border-[#B42C25] z-20" />
+                <div className="absolute bottom-8 left-8 w-10 h-10 border-b-[4px] border-l-[4px] border-[#B42C25] z-20" />
+                <div className="absolute bottom-8 right-8 w-10 h-10 border-b-[4px] border-r-[4px] border-[#B42C25] z-20" />
 
-                  <div className="space-y-5">
-                    <div className="bg-white border-2 border-[#DFD2B8] rounded-3xl p-6">
-                      <div className="text-sm font-bold uppercase tracking-widest text-[#7A6F61]">MY FOUR PILLARS DAY MASTER</div>
-                      <div className="text-3xl font-black text-[#1D1A16] mt-1">{result.userSaju?.day?.hanja} — {result.userSaju?.day?.stem || result.userElement}</div>
-                    </div>
-                    <div className="bg-white border-2 border-[#DFD2B8] rounded-3xl p-6">
-                      <div className="text-sm font-bold uppercase tracking-widest text-[#7A6F61]">PARTNER DAY MASTER</div>
-                      <div className="text-3xl font-black text-[#1D1A16] mt-1">{result.targetSaju?.day?.hanja} — {result.targetSaju?.day?.stem || result.theirElement}</div>
-                    </div>
-                    {result.groupLeaderboard?.length > 1 && (
-                      <div className="bg-[#1D1A16] text-[#FAF4E8] rounded-3xl p-6">
-                        <div className="text-sm font-bold uppercase tracking-widest text-[#E5A93C] mb-2">TOP 3 IN {result.groupName}</div>
-                        {result.groupLeaderboard.slice(0, 3).map((m, i) => (
-                          <div key={m.idol.id} className="flex justify-between text-xl font-bold py-0.5">
-                            <span>{i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'} {m.memberName}</span>
-                            <span className="text-[#E5A93C]">{m.score}%</span>
-                          </div>
-                        ))}
+                {/* Subtle Korean Sumukhwa Ink-Wash Misty Mountain & Celestial Compass Watermark */}
+                <svg className="absolute bottom-12 left-0 w-full h-[340px] opacity-[0.07] pointer-events-none z-0" viewBox="0 0 1080 340" preserveAspectRatio="none">
+                  <path d="M0,340 L0,230 Q140,120 290,210 T590,170 T890,220 L1080,150 L1080,340 Z" fill="#1C1915" />
+                  <path d="M0,340 L0,270 Q210,190 420,255 T820,215 L1080,260 L1080,340 Z" fill="#2E6F64" />
+                </svg>
+                <svg className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] opacity-[0.06] pointer-events-none z-0" viewBox="0 0 200 200">
+                  <circle cx="100" cy="100" r="92" fill="none" stroke="#1C1915" strokeWidth="1" strokeDasharray="4 4" />
+                  <circle cx="100" cy="100" r="72" fill="none" stroke="#B42C25" strokeWidth="0.9" />
+                  <circle cx="100" cy="100" r="46" fill="none" stroke="#1C1915" strokeWidth="0.7" />
+                </svg>
+
+                {/* Main Content Canvas */}
+                <div className="flex-1 px-16 py-12 flex flex-col justify-between relative z-20">
+                  {/* Editorial Royal Scroll Header */}
+                  <div className="flex justify-between items-start border-b-2 border-[#D4C3A1] pb-7">
+                    <div>
+                      <div className="flex items-center gap-3 text-lg font-mono tracking-[0.35em] text-[#B42C25] font-bold uppercase">
+                        <span>朝鮮命理畫帖</span>
+                        <span className="text-[#C5B18B]">•</span>
+                        <span>K-ORACLE SEOUL</span>
                       </div>
-                    )}
+                      <div className="text-[46px] font-serif font-black tracking-tight mt-2 text-[#181A24] leading-tight">
+                        {(userName || 'YOU').toUpperCase()}{' '}
+                        <span className="text-[#B42C25] font-serif mx-1">緣</span>{' '}
+                        {matchType === 'idol' ? selectedIdolName : customName}
+                      </div>
+                    </div>
+
+                    {/* Authentic Engraved Vermilion Seal (天命之印) */}
+                    <div className="w-24 h-24 rounded-lg bg-[#B42C25] p-1.5 shadow-md shrink-0">
+                      <div className="w-full h-full rounded border-2 border-[#FAF4E8]/75 flex flex-col items-center justify-center text-[#FAF4E8] font-serif font-black text-[28px] leading-[1.05] tracking-widest">
+                        <span>天命</span>
+                        <span>之印</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Center Spread: Left Royal Medallion + Right Traditional Ledger */}
+                  <div className="my-auto grid grid-cols-12 gap-10 items-center py-6">
+                    {/* Left: Traditional Circular Seal Medallion + Vertical/Brush Talisman */}
+                    <div className="col-span-6 bg-[#FFFDF8]/90 border-2 border-[#D4C3A1] p-9 flex flex-col items-center text-center relative shadow-sm">
+                      <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[#C5B18B]" />
+                      <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#C5B18B]" />
+                      <div className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-[#C5B18B]" />
+                      <div className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[#C5B18B]" />
+
+                      <div className="text-base font-mono font-bold uppercase tracking-[0.28em] text-[#7A6D5B] mb-4">
+                        COSMIC RESONANCE • 인연 지수
+                      </div>
+
+                      {/* Circular Ink & Gold Ring Medallion */}
+                      <div className="w-60 h-60 rounded-full border-[3px] border-[#B42C25] p-2.5 flex items-center justify-center mb-5 bg-[#FAF3E4]">
+                        <div className="w-full h-full rounded-full border border-dashed border-[#C5B18B] flex flex-col items-center justify-center">
+                          <div className="text-[106px] leading-none font-serif font-black text-[#B42C25]">
+                            {result.score}
+                            <span className="text-5xl">%</span>
+                          </div>
+                          <div className="text-xs font-mono font-bold uppercase tracking-[0.25em] text-[#6E6254] mt-1">
+                            {result.relationship}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="w-28 h-[2px] bg-[#D4A23C] mb-5" />
+
+                      <div className="text-5xl font-serif font-black text-[#181A24] tracking-[0.15em]">
+                        {result.talisman.text}
+                      </div>
+                      <div className="text-lg font-bold uppercase tracking-[0.2em] text-[#B42C25] mt-2">
+                        {result.talisman.en}
+                      </div>
+                      <div className="text-sm text-[#6E6254] mt-1">
+                        {result.talisman.desc}
+                      </div>
+                    </div>
+
+                    {/* Right: Traditional Joseon Saju Ledger (명식 원국표) */}
+                    <div className="col-span-6 space-y-5">
+                      <div className="bg-[#FFFDF8]/90 border-2 border-[#D4C3A1] p-6 flex items-center gap-5">
+                        <div className="w-20 h-20 bg-[#B42C25] text-[#FAF4E8] font-serif font-black text-4xl flex items-center justify-center shrink-0 border-2 border-[#8E1E19]">
+                          {result.userSaju?.day?.hanja || '命'}
+                        </div>
+                        <div>
+                          <div className="text-xs font-mono font-bold uppercase tracking-[0.22em] text-[#7A6D5B]">
+                            MY DAY PILLAR • 나의 일주
+                          </div>
+                          <div className="text-3xl font-serif font-black text-[#181A24] mt-1">
+                            {result.userSaju?.day?.stem || result.userElement}
+                          </div>
+                          <div className="text-base font-bold text-[#6E6254]">
+                            {result.userSaju?.day?.branch || ''}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="bg-[#FFFDF8]/90 border-2 border-[#D4C3A1] p-6 flex items-center gap-5">
+                        <div className="w-20 h-20 bg-[#1E2E52] text-[#FAF4E8] font-serif font-black text-4xl flex items-center justify-center shrink-0 border-2 border-[#121D36]">
+                          {result.targetSaju?.day?.hanja || '緣'}
+                        </div>
+                        <div>
+                          <div className="text-xs font-mono font-bold uppercase tracking-[0.22em] text-[#7A6D5B]">
+                            PARTNER DAY PILLAR • 인연 일주
+                          </div>
+                          <div className="text-3xl font-serif font-black text-[#181A24] mt-1">
+                            {result.targetSaju?.day?.stem || result.theirElement}
+                          </div>
+                          <div className="text-base font-bold text-[#6E6254]">
+                            {result.targetSaju?.day?.branch || ''}
+                          </div>
+                        </div>
+                      </div>
+
+                      {result.groupLeaderboard?.length > 1 ? (
+                        <div className="bg-[#181A24] text-[#FAF4E8] border-2 border-[#D4A23C] p-6 relative">
+                          <div className="text-xs font-mono font-bold uppercase tracking-[0.28em] text-[#E5B85B] mb-3 border-b border-white/15 pb-2">
+                            TOP 3 SYNERGY IN {result.groupName}
+                          </div>
+                          <div className="space-y-2">
+                            {result.groupLeaderboard.slice(0, 3).map((m, i) => (
+                              <div key={m.idol.id} className="flex justify-between items-center text-2xl font-serif font-bold">
+                                <span>{i === 0 ? '一.' : i === 1 ? '二.' : '三.'} {m.memberName}</span>
+                                <span className="text-[#E5B85B] font-mono">{m.score}%</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="bg-[#181A24] text-[#FAF4E8] border-2 border-[#D4A23C] p-6">
+                          <div className="text-xs font-mono font-bold uppercase tracking-[0.28em] text-[#E5B85B] mb-2">
+                            ROYAL MANSERYEOK VERIFICATION
+                          </div>
+                          <div className="text-lg font-serif text-[#FAF4E8]/90 leading-relaxed">
+                            Calculated via 24 Solar Terms &amp; Korean True Solar Time (-30m) Precision Engine.
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Bottom Traditional Book Colophon */}
+                  <div className="flex justify-between items-center border-t-2 border-[#D4C3A1] pt-6 text-xl font-mono font-bold text-[#6E6254]">
+                    <span className="tracking-wider">VERIFIED BY KOREAN MANSERYEOK • 24절기</span>
+                    <span className="text-[#B42C25] text-2xl">◆</span>
+                    <span className="text-[#181A24] tracking-[0.18em]">WWW.THEKORACLE.COM</span>
                   </div>
                 </div>
 
-                <div className="flex justify-between items-center relative z-10 border-t-2 border-[#D8C9AB] pt-6 text-2xl font-mono font-bold text-[#6E6254]">
-                  <span>VERIFIED BY KOREAN MANSERYEOK</span>
-                  <span className="text-[#1D1A16]">WWW.THEKORACLE.COM</span>
+                {/* Bottom Obangsaek Trim */}
+                <div className="w-full h-3 flex relative z-20">
+                  <div className="flex-1 bg-[#181A24]" />
+                  <div className="flex-1 bg-[#2E6F64]" />
+                  <div className="flex-1 bg-[#D4A23C]" />
+                  <div className="flex-1 bg-[#B42C25]" />
+                  <div className="flex-1 bg-[#1E2E52]" />
                 </div>
               </div>
             </div>
