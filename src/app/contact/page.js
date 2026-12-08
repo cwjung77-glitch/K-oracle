@@ -48,9 +48,9 @@ export default function ContactUsPage() {
           <div className="p-6 rounded-2xl bg-zinc-900/70 border border-white/10 flex flex-col justify-between">
             <div>
               <ShieldCheck className="text-emerald-400 mb-4" size={24} />
-              <h2 className="text-lg font-black text-white mb-2">Billing &amp; 7-Day Refund</h2>
+              <h2 className="text-lg font-black text-white mb-2">Billing &amp; Technical Error Support</h2>
               <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed mb-6">
-                Experienced a duplicate charge or verified technical generation failure? We resolve verified billing issues within 24 business hours.
+                Experienced a duplicate charge or verified generation failure within 7 days? We resolve verified technical or billing issues within 24 business hours. (Digital reports are non-refundable once viewed or downloaded.)
               </p>
             </div>
             <a
