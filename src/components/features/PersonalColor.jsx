@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Camera, Sparkles, CheckCircle2, ScanFace, Upload, Share2, Palette, AlertTriangle } from 'lucide-react';
-import html2canvas from 'html2canvas';
+import { toPng } from 'html-to-image';
 
 export default function PersonalColor({ onUnlockPremium }) {
   const [step, setStep] = useState(1);
@@ -68,7 +68,7 @@ export default function PersonalColor({ onUnlockPremium }) {
     },
     {
       season: "AUTUMN WARM",
-      kor: "媛???쒗넠",
+      kor: "가을 웜톤",
       theme: "from-amber-700 via-orange-800 to-red-900",
       textColor: "text-amber-500",
       cardText: "text-amber-100",
@@ -151,20 +151,22 @@ export default function PersonalColor({ onUnlockPremium }) {
     if (!card) return;
     setIsDownloading(true);
     try {
-      const canvas = await html2canvas(card, { backgroundColor: '#09090b', scale: 2, useCORS: true, allowTaint: true });
-      canvas.toBlob(async (blob) => {
-        if(!blob) { setIsDownloading(false); return; }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.style.display = 'none';
-        a.href = url;
-        a.download = 'K-Oracle_AuraCard.png';
-        document.body.appendChild(a);
-        a.click();
-        setTimeout(() => { try { document.body.removeChild(a); } catch(e){} }, 2000);
-        setIsDownloading(false);
-      }, 'image/png');
-    } catch(e) { setIsDownloading(false); }
+      const dataUrl = await toPng(card, { backgroundColor: '#09090b', pixelRatio: 2, cacheBust: true });
+      const blob = await (await fetch(dataUrl)).blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.style.display = 'none';
+      a.href = url;
+      a.download = 'K-Oracle_AuraCard.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (e) {
+      console.error('Aura card export error:', e);
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   const handleImageUpload = (e) => {
@@ -180,42 +182,66 @@ export default function PersonalColor({ onUnlockPremium }) {
     if (!imagePreview) return;
     setLoading(true);
 
-    // REAL PIXEL RGB ANALYSIS
+    // UPGRADED 12-SEASON FACIAL REGION PIXEL ANALYSIS (Center 45% face crop + background filter)
     const img = new Image();
     img.src = imagePreview;
     img.onload = () => {
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
-      canvas.width = 50;
-      canvas.height = 50;
-      ctx.drawImage(img, 0, 0, 50, 50);
-      
-      const imgData = ctx.getImageData(0, 0, 50, 50).data;
-      let r = 0, g = 0, b = 0;
+      canvas.width = 60;
+      canvas.height = 60;
+      const sx = img.width * 0.275;
+      const sy = img.height * 0.22;
+      const sw = img.width * 0.45;
+      const sh = img.height * 0.45;
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 60, 60);
+
+      const imgData = ctx.getImageData(0, 0, 60, 60).data;
+      let r = 0, g = 0, b = 0, validPixels = 0;
       for (let i = 0; i < imgData.length; i += 4) {
-        r += imgData[i];
-        g += imgData[i + 1];
-        b += imgData[i + 2];
+        const pr = imgData[i], pg = imgData[i + 1], pb = imgData[i + 2];
+        const lum = 0.299 * pr + 0.587 * pg + 0.114 * pb;
+        // Filter out extreme near-black hair/shadows & near-white blown-out background
+        if (lum > 35 && lum < 240) {
+          r += pr;
+          g += pg;
+          b += pb;
+          validPixels++;
+        }
       }
-      const pixelCount = imgData.length / 4;
+      const pixelCount = validPixels || 1;
       r /= pixelCount;
       g /= pixelCount;
       b /= pixelCount;
 
       const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
-      const warmth = r - b; // Red vs Blue dominance
+      const warmth = (r - b) + (g - b) * 0.35; // Golden/peach vs cool pink/blue undertone
+      const chroma = Math.max(r, g, b) - Math.min(r, g, b); // Clarity vs mutedness
 
       let targetSeason = "";
-      if (warmth > 5) { // Warm Toned
-        targetSeason = luminance > 120 ? "SPRING WARM" : "AUTUMN WARM";
-      } else { // Cool Toned
-        targetSeason = luminance > 120 ? "SUMMER COOL" : "WINTER COOL";
+      let subSeason = "";
+      if (warmth > 16) {
+        if (luminance > 138) {
+          targetSeason = "SPRING WARM";
+          subSeason = chroma > 46 ? "Spring Warm Bright" : luminance > 175 ? "Spring Warm Light" : "Spring Warm True";
+        } else {
+          targetSeason = "AUTUMN WARM";
+          subSeason = luminance < 102 ? "Autumn Warm Deep" : chroma < 38 ? "Autumn Warm Mute" : "Autumn Warm True";
+        }
+      } else {
+        if (luminance > 135) {
+          targetSeason = "SUMMER COOL";
+          subSeason = luminance > 172 ? "Summer Cool Light" : chroma < 34 ? "Summer Cool Mute" : "Summer Cool True";
+        } else {
+          targetSeason = "WINTER COOL";
+          subSeason = chroma > 42 ? "Winter Cool Clear" : luminance < 98 ? "Winter Cool Deep" : "Winter Cool True";
+        }
       }
 
       setTimeout(() => {
         setLoading(false);
         const seasonData = colors.find(c => c.season === targetSeason) || colors[0];
-        if (typeof window !== 'undefined') localStorage.setItem('userPersonalColor', targetSeason);
+        if (typeof window !== 'undefined') localStorage.setItem('userPersonalColor', subSeason);
         
         const idolsPool = gender === 'F' ? seasonData.femaleIdols : seasonData.maleIdols;
         const totalIdols = idolsPool.length;
@@ -247,7 +273,8 @@ export default function PersonalColor({ onUnlockPremium }) {
         const randomTags = shuffle(seasonData.tagPool).slice(0, 2);
 
         setResult({ 
-          ...seasonData, 
+          ...seasonData,
+          season: subSeason.toUpperCase(),
           idol: randomIdol,
           bestColors: randomPalette,
           products: randomProducts,
