@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import fs from 'fs';
 import path from 'path';
 import PDFDocument from 'pdfkit';
 
@@ -41,11 +42,26 @@ export async function POST(req) {
     const fontSans = 'NotoSansKR';
     const fontSansBold = 'NotoSansKR';
 
+    let beautyPageNum = 0;
     doc.on('pageAdded', () => {
-      doc.rect(0, 0, doc.page.width, doc.page.height).fill(bgColor);
-      doc.rect(25, 25, doc.page.width - 50, doc.page.height - 50).lineWidth(1).strokeColor('#2A2A2A').stroke();
-      doc.rect(20, 20, doc.page.width - 40, doc.page.height - 40).lineWidth(0.5).strokeColor('#444444').stroke();
-      doc.fillColor(textColor);
+      if (type === 'beauty') {
+        beautyPageNum += 1;
+        doc.rect(0, 0, doc.page.width, doc.page.height).fill('#FAF7F2');
+        doc.rect(20, 20, doc.page.width - 40, doc.page.height - 40).lineWidth(1.2).strokeColor('#C8B4AA').stroke();
+        doc.rect(26, 26, doc.page.width - 52, doc.page.height - 52).lineWidth(0.5).strokeColor('#E3D5CE').stroke();
+        if (beautyPageNum > 1) {
+          doc.font(fontSans).fillColor('#8C767F').fontSize(8).text('K-ORACLE SEOUL  •  CHEONGDAM ATELIER VIP DOSSIER', 48, 34, { width: 320 });
+          doc.font(fontSans).fillColor('#8C767F').fontSize(8).text(`PAGE 0${beautyPageNum}`, doc.page.width - 120, 34, { width: 72, align: 'right' });
+          doc.moveTo(48, 48).lineTo(doc.page.width - 48, 48).lineWidth(0.4).strokeColor('#E3D5CE').stroke();
+          doc.font(fontSans).fillColor('#9A878E').fontSize(7.5).text('WWW.THEKORACLE.COM  •  CONFIDENTIAL PERSONAL COLOR DOSSIER', 48, doc.page.height - 42, { align: 'center', width: doc.page.width - 96 });
+        }
+        doc.fillColor('#231F20');
+      } else {
+        doc.rect(0, 0, doc.page.width, doc.page.height).fill(bgColor);
+        doc.rect(25, 25, doc.page.width - 50, doc.page.height - 50).lineWidth(1).strokeColor('#2A2A2A').stroke();
+        doc.rect(20, 20, doc.page.width - 40, doc.page.height - 40).lineWidth(0.5).strokeColor('#444444').stroke();
+        doc.fillColor(textColor);
+      }
     });
     const addNewPage = () => {
       doc.addPage();
@@ -327,12 +343,35 @@ export async function POST(req) {
         );
       }
     } else if (type === 'beauty') {
-      const beautyColor = '#EC4899';
-      const roseGold = '#F472B6';
-      const celadon = '#34D399';
-      const userTone = data?.tone || 'Winter Cool Clear';
+      const plum = '#9D174D';
+      const ink = '#1F1B1E';
+      const bodyInk = '#3B3338';
+      const mutedInk = '#7A6870';
+      const celadon = '#2E6F64';
+      const crimson = '#B42C25';
+      const gold = '#C6934B';
+      const cardBg = '#FFFFFF';
+      const softBg = '#F4EDE6';
+
+      const userTone = data?.tone || 'Autumn Warm Deep';
+      const toneUp = userTone.toUpperCase();
+      const isWarm = toneUp.includes('WARM') || toneUp.includes('SPRING') || toneUp.includes('AUTUMN');
+      const isDeep = toneUp.includes('AUTUMN') || toneUp.includes('WINTER') || toneUp.includes('DEEP');
+
       const swatches = Array.isArray(data?.palette) && data.palette.length > 0
         ? data.palette.slice(0, 9)
+        : isWarm
+        ? [
+            { hex: '#C68B59', name: 'Rich Caramel' },
+            { hex: '#E97451', name: 'Burnt Sienna' },
+            { hex: '#6B705C', name: 'Olive Branch' },
+            { hex: '#B38B6D', name: 'Warm Taupe' },
+            { hex: '#D4AF37', name: 'Vintage Gold' },
+            { hex: '#8B3A3A', name: 'Spiced Brick' },
+            { hex: '#F3D5B5', name: 'Warm Cream' },
+            { hex: '#4A3B32', name: 'Deep Espresso' },
+            { hex: '#005F73', name: 'Deep Teal' },
+          ]
         : [
             { hex: '#E6E6FA', name: 'Icy Lavender' },
             { hex: '#F5F5F5', name: 'Optic White' },
@@ -344,6 +383,47 @@ export async function POST(req) {
             { hex: '#191970', name: 'Midnight Navy' },
             { hex: '#27272A', name: 'Obsidian' },
           ];
+
+      const worstSwatches = isWarm
+        ? [
+            { hex: '#AAF0D1', name: 'Frosty Mint', why: 'Casts an ashy gray shadow over golden warmth' },
+            { hex: '#F8F9FA', name: 'Blue Optic White', why: 'Creates harsh sterile contrast against warm skin' },
+            { hex: '#FF007F', name: 'Electric Magenta', why: 'Overpowers organic warmth with cold neon glare' },
+          ]
+        : [
+            { hex: '#D4A017', name: 'Mustard Yellow', why: 'Triggers dull yellowish fatigue near the jawline' },
+            { hex: '#CC5500', name: 'Burnt Orange', why: 'Clashes directly with cool pink-blue undertones' },
+            { hex: '#C2B280', name: 'Muddy Khaki', why: 'Blurs crisp facial contrast and dims skin clarity' },
+          ];
+
+      const shoppingList = isWarm
+        ? [
+            { cat: 'Base / Cushion', prod: 'Hera Black Cushion (21W / 23W Warm Beige)', note: 'Satin-dewy golden-balanced skin finish' },
+            { cat: 'Eyeshadow', prod: 'Rom&nd Better Than Palette #02 Mahogany Garden', note: 'Roasted-nut & molten amber contour depth' },
+            { cat: 'Cheek / Blush', prod: '3CE Face Blush #Nude Peach / #Rose Beige', note: 'Sunlit seamless cheek warmth' },
+            { cat: 'Daily Lip', prod: 'Peripera Ink Mood Glowy #05 Brown Heaven', note: 'Glazed chestnut-rose MLBB sheen' },
+            { cat: 'Statement Lip', prod: 'Rom&nd Zero Velvet Tint #23 Vintage Taupe', note: 'Velvet terracotta-brick editorial focus' },
+          ]
+        : [
+            { cat: 'Base / Cushion', prod: 'LANEIGE Neo Cushion Glow (17C / 21C Cool Ivory)', note: 'Glass-skin clarity with zero yellow oxidation' },
+            { cat: 'Eyeshadow', prod: 'Dasique Shadow Palette #16 Violet Knit', note: 'Cool mauve-taupe & pearl shimmer depth' },
+            { cat: 'Cheek / Blush', prod: 'Hince True Dimension Glow Cheek #Shine Out', note: 'Translucent cool lavender-pink radiance' },
+            { cat: 'Daily Lip', prod: 'Rom&nd Juicy Lasting Tint #25 Bare Grape', note: 'Cool muted berry-rose everyday polish' },
+            { cat: 'Statement Lip', prod: 'Clio Dewy Syrup Tint #04 Plum Noir', note: 'High-contrast plum-berry spotlight finish' },
+          ];
+
+      const occasionLooks = isWarm
+        ? [
+            { title: 'LOOK 01 — Everyday Office & Quiet Luxury', formula: 'Warm Ivory silk blouse + Tailored Camel blazer + Espresso loafers + Brushed 18K gold hoop earrings.' },
+            { title: 'LOOK 02 — Romantic Date & Golden Hour', formula: 'Terracotta ribbed knit + Cream satin midi skirt + Glazed fig-coral lip + Champagne gold delicate chain.' },
+            { title: 'LOOK 03 — Formal Event & Camera Flash', formula: 'Deep Forest Olive or Bronze velvet dress + Molten amber shimmer eye + Antique gold clutch.' },
+          ]
+        : [
+            { title: 'LOOK 01 — Everyday Office & Seoul Chic', formula: 'Optic White crisp poplin shirt + Charcoal or Royal Navy structured blazer + Sterling silver studs.' },
+            { title: 'LOOK 02 — Romantic Date & Twilight Glow', formula: 'Soft Lavender or Dusty Rose cashmere knit + Cool slate trousers + Blurred berry-mauve lip tint.' },
+            { title: 'LOOK 03 — Formal Event & Camera Flash', formula: 'Obsidian Black or Velvet Crimson silk dress + Platinum crystal drops + High-gloss plum-red lip.' },
+          ];
+
       const moodScores = Array.isArray(data?.moodScores) && data.moodScores.length >= 5
         ? data.moodScores
         : [82, 88, 92, 74, 86];
@@ -355,135 +435,250 @@ export async function POST(req) {
         tonerFormula: '6.11 Cool Ash + Pearl Gloss Veil (10 Vol)',
       };
 
-      const addBeautyHeader = (title, subtitle) => {
-        doc.font(fontSerifBold).fillColor(beautyColor).fontSize(22).text(title, 50, 56, { align: 'left' });
-        doc.font(fontSerifItalic).fillColor('#A1A1AA').fontSize(12).text(subtitle, 50, 86, { align: 'left' });
-        doc.moveTo(50, 110).lineTo(doc.page.width - 50, 110).lineWidth(0.6).strokeColor('#333333').stroke();
-        doc.y = 132;
+      const addIvoryHeader = (eyebrow, title, subtitle) => {
+        doc.font(fontSansBold).fillColor(plum).fontSize(9).text(eyebrow.toUpperCase(), 50, 62, { characterSpacing: 3 });
+        doc.font(fontSerifBold).fillColor(ink).fontSize(21).text(title, 50, 77);
+        doc.font(fontSerifItalic).fillColor(mutedInk).fontSize(10.5).text(subtitle, 50, 105);
+        doc.moveTo(50, 124).lineTo(doc.page.width - 50, 124).lineWidth(0.8).strokeColor('#D8C5BC').stroke();
+        doc.y = 140;
       };
 
-      const renderBeautyParsedText = (textStr) => {
-        const cleaned = (textStr || '')
-          .replace(/\[MOOD_SCORES:[^\]]+\]/gi, '')
-          .replace(/\[HEX:\s*(#[0-9A-Fa-f]{6})\]/gi, '($1)');
-        const lines = cleaned.split('\n');
-        lines.forEach((rawLine) => {
-          const match = rawLine.match(/^\[CATEGORY:\s*(.*?)\]/i) || rawLine.match(/^#{2,3}\s+(.*)/);
-          if (match) {
-            doc.moveDown(0.9);
-            doc.font(fontSerifBold).fillColor(roseGold).fontSize(15).text(cleanMarkdownLine(match[1]), { align: 'left' });
-            doc.moveDown(0.4);
-          } else if (rawLine.trim().length > 0) {
-            doc.font(fontSerif).fillColor(textColor).fontSize(11.5).text(cleanMarkdownLine(rawLine), { lineGap: 6, align: 'left' });
-          }
-        });
-      };
-
-      // ---------------- PAGE 1: CHEONGDAM ATELIER COVER ----------------
+      // ---------------- PAGE 1: VOGUE KOREA EDITORIAL COVER (IVORY) ----------------
       addNewPage();
-      doc.rect(0, 0, doc.page.width, doc.page.height).fill('#07070a');
-      doc.rect(20, 20, doc.page.width - 40, doc.page.height - 40).lineWidth(1.5).strokeColor(beautyColor).stroke();
-      doc.rect(28, 28, doc.page.width - 56, doc.page.height - 56).lineWidth(0.5).strokeColor('#442233').stroke();
+      // Top Obangsaek Couture Hairline Accent
+      const cw = (doc.page.width - 40) / 4;
+      doc.rect(20, 20, cw, 5).fill(celadon);
+      doc.rect(20 + cw, 20, cw, 5).fill(plum);
+      doc.rect(20 + cw * 2, 20, cw, 5).fill(gold);
+      doc.rect(20 + cw * 3, 20, cw, 5).fill(ink);
 
-      doc.font(fontSansBold).fillColor(roseGold).fontSize(11).text('K-ORACLE SEOUL • CHEONGDAM ATELIER', 0, 190, { align: 'center', width: doc.page.width, characterSpacing: 5 });
-      doc.font(fontSerifBold).fillColor(beautyColor).fontSize(52).text('K-BEAUTY', 0, 235, { align: 'center', width: doc.page.width, characterSpacing: 10 });
-      doc.font(fontSans).fillColor(textColor).fontSize(15).text(isEs ? 'PLAN MAESTRO DE COLOR PERSONAL' : '12-SEASON PERSONAL COLOR MASTERPLAN', 0, 315, { align: 'center', width: doc.page.width, characterSpacing: 3 });
+      doc.font(fontSansBold).fillColor(plum).fontSize(10).text('K-ORACLE SEOUL  •  CHEONGDAM ATELIER EDITION', 50, 62, { align: 'center', width: doc.page.width - 100, characterSpacing: 4 });
+      doc.font(fontSerifBold).fillColor(ink).fontSize(38).text('K-BEAUTY DOSSIER', 50, 90, { align: 'center', width: doc.page.width - 100, characterSpacing: 3 });
+      doc.font(fontSerifItalic).fillColor(mutedInk).fontSize(12).text('12-Season Personal Colorimetry, Makeup & Salon Styling Lookbook', 50, 140, { align: 'center', width: doc.page.width - 100 });
 
-      // Highlighted Season Box
-      doc.roundedRect(120, 375, doc.page.width - 240, 64, 12).fillAndStroke('#140d14', beautyColor);
-      doc.font(fontSerifBold).fillColor('#FFFFFF').fontSize(22).text(userTone.toUpperCase(), 120, 396, { align: 'center', width: doc.page.width - 240 });
+      // Embedded Cheongdam Director Portrait
+      const portraitPath = path.join(process.cwd(), 'public', 'images', 'report', 'persona-cheongdam.jpg');
+      if (fs.existsSync(portraitPath)) {
+        try {
+          const imgSize = 185;
+          const imgX = (doc.page.width - imgSize) / 2;
+          const imgY = 182;
+          doc.rect(imgX - 6, imgY - 6, imgSize + 12, imgSize + 12).lineWidth(1).strokeColor(gold).stroke();
+          doc.image(portraitPath, imgX, imgY, { width: imgSize, height: imgSize });
+        } catch (imgErr) {
+          console.warn('PDF portrait embed skipped:', imgErr.message);
+        }
+      }
 
-      doc.font(fontSerifItalic).fillColor('#A1A1AA').fontSize(12).text('9-Pan Aura Swatches • 5-Axis Mood Index • Wardrobe & Salon Hair Spec', 0, 480, { align: 'center', width: doc.page.width });
-      doc.font(fontSans).fillColor('#666666').fontSize(10).text(`Copyright ${new Date().getFullYear()} K-ORACLE. VIP EDITION.`, 0, 725, { align: 'center', width: doc.page.width, characterSpacing: 3 });
+      // Diagnosis Plaque
+      doc.roundedRect(90, 405, doc.page.width - 180, 74, 8).fillAndStroke(ink, gold);
+      doc.font(fontSansBold).fillColor('#F5D68E').fontSize(9).text('OFFICIAL 12-SEASON DIAGNOSIS', 90, 418, { align: 'center', width: doc.page.width - 180, characterSpacing: 3 });
+      doc.font(fontSerifBold).fillColor('#FAF7F2').fontSize(22).text(userTone.toUpperCase(), 90, 437, { align: 'center', width: doc.page.width - 180 });
 
-      // ---------------- PAGE 2: 9-PAN SWATCHES & 5-AXIS MOOD CHART ----------------
-      addNewPage();
-      addBeautyHeader(
-        isKo ? '1. 9색 시그니처 팔레트 & 무드 밸런스' : '1. 9-Pan Aura Swatches & Mood Index',
-        `${userTone} — Cheongdam Colorimetry & Visual Impression Profile`
+      // 4-Column Colorimetry Spec Strip
+      const specs = [
+        { k: 'UNDERTONE', v: isWarm ? 'Golden Warm' : 'Pink-Blue Cool' },
+        { k: 'CONTRAST', v: isDeep ? 'Medium-High' : 'Soft-Clear' },
+        { k: 'BEST METAL', v: isWarm ? '18K Warm Gold' : '925 Silver / Platinum' },
+        { k: 'SKIN FINISH', v: isWarm ? 'Satin Golden Glow' : 'Crisp Glass-Skin' },
+      ];
+      const specW = (doc.page.width - 100) / 4;
+      specs.forEach((sp, i) => {
+        const sx = 50 + i * specW;
+        doc.rect(sx + 4, 512, specW - 8, 66).fillAndStroke(cardBg, '#DFD0C8');
+        doc.font(fontSansBold).fillColor(plum).fontSize(8).text(sp.k, sx + 8, 524, { width: specW - 16, align: 'center', characterSpacing: 1.5 });
+        doc.font(fontSerifBold).fillColor(ink).fontSize(11).text(sp.v, sx + 8, 544, { width: specW - 16, align: 'center' });
+      });
+
+      // Director Signature Quote
+      doc.font(fontSerifItalic).fillColor(bodyInk).fontSize(11).text(
+        '"True luxury is never wearing louder colors—it is aligning light, pigment, and texture with the exact frequency of your natural skin."',
+        75,
+        618,
+        { align: 'center', width: doc.page.width - 150, lineGap: 5 }
       );
+      doc.font(fontSansBold).fillColor(celadon).fontSize(9.5).text('— Director Seo-Yul, Cheongdam Personal Color Atelier (Seoul)', 50, 665, { align: 'center', width: doc.page.width - 100 });
+      doc.font(fontSans).fillColor(mutedInk).fontSize(8.5).text(`VIP EDITION  •  ${new Date().getFullYear()}  •  WWW.THEKORACLE.COM`, 50, 745, { align: 'center', width: doc.page.width - 100, characterSpacing: 2 });
 
-      // 3x3 Colored Swatch Circles Grid
-      const startX = 95;
-      const startY = 165;
-      const colGap = 175;
-      const rowGap = 110;
+      // ---------------- PAGE 2: BEST 9 VS WORST 3 DRAPING + JEWELRY METAL TEST ----------------
+      addNewPage();
+      addIvoryHeader('CHAPTER 01 • COLOR DRAPING', '9 Best Signature Swatches vs. 3 Shades to Banish', `${userTone} — Verified Cheongdam Draping & Jewelry Metal Guide`);
+
+      // 3x3 Best Swatches
+      const startX = 78;
+      const startY = 175;
+      const colGap = 165;
+      const rowGap = 92;
       swatches.forEach((sw, idx) => {
         const col = idx % 3;
         const row = Math.floor(idx / 3);
-        const cx = startX + col * colGap + 35;
+        const cx = startX + col * colGap + 45;
         const cy = startY + row * rowGap;
-        const hex = /^#[0-9A-Fa-f]{6}$/.test(sw.hex || '') ? sw.hex : '#EC4899';
+        const hex = /^#[0-9A-Fa-f]{6}$/.test(sw.hex || '') ? sw.hex : '#9D174D';
 
-        doc.circle(cx, cy, 26).fillAndStroke(hex, '#FFFFFF');
-        doc.font(fontSansBold).fillColor('#FFFFFF').fontSize(10).text(sw.name || `Shade ${idx + 1}`, cx - 65, cy + 34, { width: 130, align: 'center' });
-        doc.font(fontSans).fillColor('#A1A1AA').fontSize(9).text(hex.toUpperCase(), cx - 65, cy + 48, { width: 130, align: 'center' });
+        doc.circle(cx, cy, 24).fillAndStroke(hex, '#D8C5BC');
+        doc.font(fontSansBold).fillColor(ink).fontSize(9.5).text(sw.name || `Shade ${idx + 1}`, cx - 65, cy + 30, { width: 130, align: 'center' });
+        doc.font(fontSans).fillColor(mutedInk).fontSize(8).text(hex.toUpperCase(), cx - 65, cy + 43, { width: 130, align: 'center' });
       });
 
-      // 5-Axis Mood Balance Bars
-      const moodTopY = 515;
-      doc.font(fontSerifBold).fillColor(roseGold).fontSize(15).text(isKo ? '5축 아우라 무드 밸런스' : '5-Axis Aesthetic Mood Balance', 50, moodTopY);
-      const moodNames = isKo ? ['러블리', '시크', '우아함', '내추럴', '글래머러스'] : ['Lovely', 'Chic', 'Elegant', 'Natural', 'Glamorous'];
-      let mY = moodTopY + 34;
+      // Worst 3 Shades Box
+      const worstY = 455;
+      doc.roundedRect(50, worstY, doc.page.width - 100, 145, 8).fillAndStroke(cardBg, '#E5BFC5');
+      doc.font(fontSansBold).fillColor(crimson).fontSize(10).text('SHADES TO AVOID NEAR YOUR FACE (WORST 3)', 68, worstY + 14, { characterSpacing: 1.5 });
+      worstSwatches.forEach((ws, idx) => {
+        const wx = 78 + idx * 165;
+        const wy = worstY + 62;
+        doc.circle(wx + 24, wy, 18).fillAndStroke(ws.hex, crimson);
+        doc.moveTo(wx + 12, wy - 12).lineTo(wx + 36, wy + 12).lineWidth(1.5).strokeColor(crimson).stroke();
+        doc.font(fontSansBold).fillColor(ink).fontSize(9).text(ws.name, wx - 12, wy + 25, { width: 95, align: 'center' });
+        doc.font(fontSans).fillColor(mutedInk).fontSize(7.5).text(ws.why, wx - 22, wy + 39, { width: 120, align: 'center', lineGap: 2 });
+      });
+
+      // Jewelry Metal Test Strip
+      const metalY = 625;
+      doc.roundedRect(50, metalY, doc.page.width - 100, 120, 8).fillAndStroke(softBg, '#D8C5BC');
+      doc.font(fontSansBold).fillColor(ink).fontSize(10).text('JEWELRY & HARDWARE METAL TEST', 68, metalY + 14, { characterSpacing: 1.5 });
+      const metals = [
+        { name: '18K Yellow Gold', hex: '#D4AF37', status: isWarm ? 'BEST MATCH' : 'AVOID', color: isWarm ? celadon : crimson },
+        { name: 'Warm Rose Gold', hex: '#E0A99B', status: isWarm ? 'EXCELLENT' : 'SOFT OK', color: celadon },
+        { name: '925 Silver / Platinum', hex: '#D4D8DD', status: isWarm ? 'AVOID' : 'BEST MATCH', color: isWarm ? crimson : celadon },
+      ];
+      metals.forEach((mt, i) => {
+        const mx = 74 + i * 162;
+        const my = metalY + 62;
+        doc.circle(mx + 22, my, 18).fillAndStroke(mt.hex, '#8C767F');
+        doc.font(fontSansBold).fillColor(ink).fontSize(9).text(mt.name, mx + 48, my - 12, { width: 100 });
+        doc.font(fontSansBold).fillColor(mt.color).fontSize(8.5).text(mt.status, mx + 48, my + 4, { width: 100 });
+      });
+
+      // ---------------- PAGE 3: 5-AXIS MOOD PROFILE & CURATED K-BEAUTY PRODUCT TABLE ----------------
+      addNewPage();
+      addIvoryHeader('CHAPTER 02 • MOOD & MAKEUP KIT', '5-Axis Aesthetic Mood & Olive Young / YesStyle Kit', 'Exact K-Beauty products calibrated for your undertone & contrast');
+
+      // 5-Axis Mood Bars
+      const moodNames = isKo ? ['러블리 (Lovely)', '시크 (Chic)', '우아함 (Elegant)', '내추럴 (Natural)', '글래머러스 (Glam)'] : ['Lovely', 'Chic', 'Elegant', 'Natural', 'Glamorous'];
+      let mY = 152;
       moodNames.forEach((label, i) => {
-        const pct = Math.min(100, Math.max(20, Number(moodScores[i]) || 75));
-        const barX = 160;
-        const barW = doc.page.width - 265;
-        doc.font(fontSansBold).fillColor('#D4D4D8').fontSize(10).text(label, 50, mY - 2, { width: 95, align: 'right' });
-        doc.roundedRect(barX, mY, barW, 10, 5).fill('#222228');
-        doc.roundedRect(barX, mY, Math.max(8, barW * (pct / 100)), 10, 5).fill(i % 2 === 0 ? beautyColor : '#A855F7');
-        doc.font(fontSansBold).fillColor('#FFFFFF').fontSize(10).text(`${pct}%`, barX + barW + 14, mY - 2);
+        const pct = Math.min(100, Math.max(20, Number(moodScores[i]) || 78));
+        const barX = 165;
+        const barW = doc.page.width - 270;
+        doc.font(fontSansBold).fillColor(ink).fontSize(10).text(label, 50, mY - 2, { width: 102, align: 'right' });
+        doc.roundedRect(barX, mY, barW, 11, 5).fill('#EAE0DA');
+        doc.roundedRect(barX, mY, Math.max(10, barW * (pct / 100)), 11, 5).fill(i % 2 === 0 ? plum : celadon);
+        doc.font(fontSansBold).fillColor(plum).fontSize(10).text(`${pct}%`, barX + barW + 14, mY - 2);
         mY += 32;
       });
 
-      // ---------------- PAGE 3: CHEONGDAM DIRECTOR ANALYSIS ----------------
-      addNewPage();
-      addBeautyHeader(
-        isKo ? '2. 청담 수석 디렉터 심층 분석' : isEs ? '2. Analisis de Estilo Cheongdam' : '2. Cheongdam Director Analysis',
-        `${userTone} Celebrity Match, Makeup Recipe & Styling Blueprint`
-      );
-      renderBeautyParsedText(data?.reportText || 'Your Cheongdam styling masterplan is ready.');
+      // Curated K-Beauty Shopping Table
+      const tblY = 340;
+      doc.font(fontSerifBold).fillColor(ink).fontSize(15).text('Curated K-Beauty Makeup Blueprint (Ready-to-Buy)', 50, tblY);
+      doc.font(fontSans).fillColor(mutedInk).fontSize(9.5).text('Use VIP Reward Code KVIBE777 on YesStyle for extra discount on every item below.', 50, tblY + 22);
 
-      // ---------------- PAGE 4: WARDROBE DO/DON'T & SALON HAIR FORMULA ----------------
-      addNewPage();
-      addBeautyHeader(
-        isKo ? '3. 옷장 가이드 & 미용실 헤어 포뮬러' : '3. Wardrobe Guide & Salon Hair Formula',
-        'Show the Hair Spec Box below directly to your salon colorist'
-      );
-
-      // Wardrobe Do's
-      doc.font(fontSerifBold).fillColor(celadon).fontSize(14).text("DO'S — BEST FABRICS & SILHOUETTES", 50, doc.y);
-      doc.moveDown(0.5);
-      wardrobeDos.forEach((item) => {
-        doc.font(fontSans).fillColor(textColor).fontSize(11).text(`+  ${item}`, 58, doc.y, { width: doc.page.width - 116, lineGap: 5 });
-        doc.moveDown(0.3);
+      let rowY = tblY + 46;
+      shoppingList.forEach((item, idx) => {
+        doc.rect(50, rowY, doc.page.width - 100, 62).fillAndStroke(idx % 2 === 0 ? cardBg : softBg, '#DFD0C8');
+        doc.font(fontSansBold).fillColor(plum).fontSize(8.5).text(item.cat.toUpperCase(), 64, rowY + 11, { characterSpacing: 1.2 });
+        doc.font(fontSerifBold).fillColor(ink).fontSize(11.5).text(item.prod, 64, rowY + 25, { width: doc.page.width - 130 });
+        doc.font(fontSans).fillColor(mutedInk).fontSize(9).text(item.note, 64, rowY + 43, { width: doc.page.width - 130 });
+        rowY += 68;
       });
 
-      doc.moveDown(1);
-      // Wardrobe Don'ts
-      doc.font(fontSerifBold).fillColor('#F87171').fontSize(14).text("DON'TS — SHADES TO AVOID NEAR FACE", 50, doc.y);
-      doc.moveDown(0.5);
-      wardrobeDonts.forEach((item) => {
-        doc.font(fontSans).fillColor('#D4D4D8').fontSize(11).text(`-  ${item}`, 58, doc.y, { width: doc.page.width - 116, lineGap: 5 });
-        doc.moveDown(0.3);
+      // ---------------- PAGE 4: CHEONGDAM DIRECTOR EDITORIAL ANALYSIS ----------------
+      addNewPage();
+      addIvoryHeader('CHAPTER 03 • DIRECTOR EDITORIAL', 'Cheongdam Celebrity Match & Styling Narrative', `Personalized essay curated for ${userTone}`);
+
+      const cleanedText = (data?.reportText || 'Your Cheongdam styling dossier is ready.')
+        .replace(/\[MOOD_SCORES:[^\]]+\]/gi, '')
+        .replace(/\[HEX:\s*(#[0-9A-Fa-f]{6})\]/gi, '($1)');
+      cleanedText.split('\n').forEach((rawLine) => {
+        const match = rawLine.match(/^\[CATEGORY:\s*(.*?)\]/i) || rawLine.match(/^#{2,3}\s+(.*)/);
+        if (match) {
+          if (doc.y > 680) addNewPage();
+          doc.moveDown(0.7);
+          doc.font(fontSerifBold).fillColor(plum).fontSize(13.5).text(cleanMarkdownLine(match[1]), 50, doc.y, { width: doc.page.width - 100 });
+          doc.moveDown(0.3);
+        } else if (rawLine.trim().length > 0) {
+          if (doc.y > 730) {
+            addNewPage();
+            doc.y = 68;
+          }
+          doc.font(fontSerif).fillColor(bodyInk).fontSize(10.5).text(cleanMarkdownLine(rawLine), 50, doc.y, { width: doc.page.width - 100, lineGap: 5 });
+          doc.moveDown(0.25);
+        }
       });
 
-      // Salon Hair Formula Spec Box
-      const boxY = Math.max(doc.y + 30, 500);
-      doc.roundedRect(50, boxY, doc.page.width - 100, 175, 14).fillAndStroke('#140f16', beautyColor);
-      doc.font(fontSerifBold).fillColor(roseGold).fontSize(14).text('SALON HAIR COLOR SPECIFICATION CARD', 72, boxY + 20);
-      doc.moveTo(72, boxY + 44).lineTo(doc.page.width - 72, boxY + 44).lineWidth(0.5).strokeColor('#3f2738').stroke();
+      // ---------------- PAGE 5: WARDROBE DO/DON'T & 3 OCCASION OUTFIT LOOKBOOKS ----------------
+      addNewPage();
+      addIvoryHeader('CHAPTER 04 • WARDROBE LOOKBOOK', 'Wardrobe Do’s & Don’ts + 3 Occasion Outfit Formulas', 'Effortless Seoul styling formulas for work, dates, and formal events');
 
-      doc.font(fontSansBold).fillColor('#A1A1AA').fontSize(10).text('TARGET SHADE', 72, boxY + 58);
-      doc.font(fontSerifBold).fillColor('#FFFFFF').fontSize(13).text(hair.targetShade || '', 72, boxY + 72, { width: doc.page.width - 144 });
+      // 2-Column Wardrobe Do's & Don'ts
+      const colW = (doc.page.width - 116) / 2;
+      doc.roundedRect(50, 148, colW, 215, 8).fillAndStroke(cardBg, '#B7D5CE');
+      doc.font(fontSansBold).fillColor(celadon).fontSize(10).text("DO'S — WEAR NEAR FACE", 64, 162, { characterSpacing: 1.5 });
+      let dy = 184;
+      wardrobeDos.slice(0, 3).forEach((item) => {
+        doc.font(fontSans).fillColor(bodyInk).fontSize(9.5).text(`✓  ${item}`, 64, dy, { width: colW - 26, lineGap: 3 });
+        dy = doc.y + 10;
+      });
 
-      doc.font(fontSansBold).fillColor('#A1A1AA').fontSize(10).text('BLEACH / LIFT LEVEL', 72, boxY + 100);
-      doc.font(fontSans).fillColor('#E4E4E7').fontSize(11).text(hair.bleachLevel || '', 72, boxY + 114, { width: doc.page.width - 144 });
+      const rightX = 50 + colW + 16;
+      doc.roundedRect(rightX, 148, colW, 215, 8).fillAndStroke(cardBg, '#E5BFC5');
+      doc.font(fontSansBold).fillColor(crimson).fontSize(10).text("DON'TS — AVOID NEAR FACE", rightX + 14, 162, { characterSpacing: 1.5 });
+      let ny = 184;
+      wardrobeDonts.slice(0, 3).forEach((item) => {
+        doc.font(fontSans).fillColor(bodyInk).fontSize(9.5).text(`✕  ${item}`, rightX + 14, ny, { width: colW - 26, lineGap: 3 });
+        ny = doc.y + 10;
+      });
 
-      doc.font(fontSansBold).fillColor('#A1A1AA').fontSize(10).text('TONER FORMULA', 72, boxY + 138);
-      doc.font(fontSansBold).fillColor(roseGold).fontSize(11).text(hair.tonerFormula || '', 72, boxY + 152, { width: doc.page.width - 144 });
+      // 3 Ready-to-Wear Occasion Lookbooks
+      doc.font(fontSerifBold).fillColor(ink).fontSize(15).text('3 Ready-to-Wear Cheongdam Outfit Formulas', 50, 392);
+      let ly = 424;
+      occasionLooks.forEach((lk) => {
+        doc.roundedRect(50, ly, doc.page.width - 100, 96, 8).fillAndStroke(cardBg, '#DFD0C8');
+        doc.rect(50, ly, 6, 96).fill(plum);
+        doc.font(fontSansBold).fillColor(plum).fontSize(10.5).text(lk.title, 70, ly + 15);
+        doc.font(fontSerif).fillColor(bodyInk).fontSize(10.5).text(lk.formula, 70, ly + 36, { width: doc.page.width - 140, lineGap: 4 });
+        ly += 108;
+      });
 
-      doc.font(fontSans).fillColor('#71717A').fontSize(9).text('VIP Reward Code: KVIBE777 on YesStyle • WWW.THEKORACLE.COM', 50, 745, { align: 'center', width: doc.page.width - 100 });
+      // ---------------- PAGE 6: SALON HAIR SPEC CARD & 7-DAY PRINTABLE GLOW-UP CHECKLIST ----------------
+      addNewPage();
+      addIvoryHeader('CHAPTER 05 • SALON SPEC & 7-DAY RITUAL', 'Salon Hair Formula Card & 7-Day Glow-Up Checklist', 'Show the dark spec card below directly to your hairstylist');
+
+      // Tear-Out Dark Couture Salon Spec Card
+      doc.roundedRect(50, 148, doc.page.width - 100, 185, 10).fillAndStroke(ink, gold);
+      doc.font(fontSansBold).fillColor('#F5D68E').fontSize(9.5).text('CHEONGDAM SALON HAIR COLORIST SPECIFICATION CARD', 72, 166, { characterSpacing: 2 });
+      doc.moveTo(72, 186).lineTo(doc.page.width - 72, 186).lineWidth(0.5).strokeColor('#4A3F45').stroke();
+
+      doc.font(fontSansBold).fillColor('#A1A1AA').fontSize(8.5).text('TARGET SHADE', 72, 198);
+      doc.font(fontSerifBold).fillColor('#FFFFFF').fontSize(13.5).text(hair.targetShade || '', 72, 211, { width: doc.page.width - 144 });
+
+      doc.font(fontSansBold).fillColor('#A1A1AA').fontSize(8.5).text('BLEACH / LIFT LEVEL', 72, 240);
+      doc.font(fontSans).fillColor('#E4E4E7').fontSize(11).text(hair.bleachLevel || '', 72, 253, { width: doc.page.width - 144 });
+
+      doc.font(fontSansBold).fillColor('#A1A1AA').fontSize(8.5).text('TONER FORMULA & SILHOUETTE', 72, 278);
+      doc.font(fontSansBold).fillColor('#F472B6').fontSize(11).text(`${hair.tonerFormula || ''}  •  Face-framing soft Seoul layers`, 72, 291, { width: doc.page.width - 144 });
+
+      // 7-Day Printable Glow-Up Checklist
+      doc.font(fontSerifBold).fillColor(ink).fontSize(15).text('7-Day Cheongdam Glow-Up Action Checklist', 50, 362);
+      const sevenDays = [
+        'DAY 1 — Swap heavy matte primer for an undertone-matched tone-up glass-skin base.',
+        'DAY 2 — Apply the 2-step Cheongdam blurred gradient lip (base veil + center point tint).',
+        'DAY 3 — Audit collarbone jewelry: keep only your winning metallic tone near your face.',
+        'DAY 4 — Move 3 Best-Palette upper-body tops to the front of your closet.',
+        'DAY 5 — Soften brow shade to match your exact warm/cool hair & skin temperature.',
+        'DAY 6 — Save this Salon Hair Formula Card before your next color appointment.',
+        'DAY 7 — Take a natural window-light selfie in your top Best Shade as your shopping benchmark.',
+      ];
+      let cy = 394;
+      sevenDays.forEach((stepText) => {
+        doc.rect(54, cy + 2, 12, 12).lineWidth(1).strokeColor(plum).stroke();
+        doc.font(fontSans).fillColor(bodyInk).fontSize(10).text(stepText, 76, cy, { width: doc.page.width - 130, lineGap: 3 });
+        cy += 42;
+      });
+
+      doc.roundedRect(50, 704, doc.page.width - 100, 46, 8).fillAndStroke(softBg, gold);
+      doc.font(fontSansBold).fillColor(ink).fontSize(10).text('VIP SHOPPING PERK: Enter Reward Code  KVIBE777  on YesStyle for extra VIP savings.', 50, 721, { align: 'center', width: doc.page.width - 100 });
     }
 
     doc.end();

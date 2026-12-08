@@ -771,7 +771,7 @@ export default function BeautyDeepDiveReport({ lang = "en" }) {
             }`}
           >
             <Download size={22} />
-            {isDownloadingPdf ? 'Rendering 4-Page Cheongdam PDF...' : (isKo ? '4페이지 청담 뷰티 VIP PDF 다운로드' : 'Download 4-Page Cheongdam VIP PDF')}
+            {isDownloadingPdf ? 'Rendering Couture Cheongdam PDF...' : (isKo ? '6페이지 청담 매거진 VIP PDF 다운로드' : 'Download 6-Page Cheongdam Couture PDF')}
           </button>
         </div>
       </div>
