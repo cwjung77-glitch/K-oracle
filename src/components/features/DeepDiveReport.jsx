@@ -50,13 +50,13 @@ const personalTalismans = [
 const PERSONA_VISUALS = {
   royal: {
     sealHanja: '御命',
-    nameEn: 'Grand Astronomer Lee Hyeon',
-    nameKo: '관상감 수석 도사 이현',
-    roleEn: 'Royal Joseon Court Edition • Indigo & Gold Brocade',
-    roleKo: '조선 왕실 관상감 어명서 • 남색 금박 장정',
+    nameEn: 'Master Hyeon of Bukchon',
+    nameKo: '북촌 명리 수석 마스터 이현',
+    roleEn: 'Royal Manseryeok Edition • Indigo & Gold Brocade',
+    roleKo: '조선 왕실 만세력 에디션 • 남색 금박 장정',
     portrait: '/images/report/persona-royal.jpg',
-    greetingEn: 'Peace upon your house. I have unrolled the celestial star chart of your birth hour to reveal the turning of your ten-year tide.',
-    greetingKo: '평안하신지요. 그대가 세상에 첫 숨을 쉰 시진의 별자리를 펼쳐, 다가올 십 년의 대운을 삼가 아뢰옵니다.',
+    greetingEn: 'Hey, welcome. I am Master Hyeon. I have mapped out your Four Pillars and your ten-year cycle—let us walk through the key turning points opening up for you next.',
+    greetingKo: '안녕하세요, 마스터 이현입니다. 태어나신 사주 원국과 앞으로 10년 대운의 흐름을 차분히 정리해 두었어요. 가장 중요한 전환점들을 함께 짚어보시죠.',
     accentHanjiBorder: 'border-[#1E2E52]',
     accentRibbon: 'from-[#1B2A4A] via-[#C99B3B] to-[#1B2A4A]',
     sealBgHanji: 'bg-[#1B2A4A] text-[#F5D68E] border-[#C99B3B]',
@@ -344,7 +344,7 @@ export default function DeepDiveReport({ lang = "en" }) {
     }
 
     const personaKey = ['royal', 'cheongdam', 'genz'].includes(persona) ? persona : 'royal';
-    const src = `/audio/saju-${personaKey}-${isKo ? 'ko' : 'en'}.wav?v=2`;
+    const src = `/audio/saju-${personaKey}-${isKo ? 'ko' : 'en'}.wav?v=3`;
     try {
       if (audioRef.current) {
         audioRef.current.pause();
