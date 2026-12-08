@@ -885,33 +885,106 @@ export default function SajuCompatibility({ onUnlockPremium }) {
               </div>
             </div>
 
-            {/* Offscreen 1080x1920 9:16 IG Story Card */}
+            {/* Offscreen 1080x1920 9:16 IG Story Card — 1:1 Luxury Match with Live 3D Holographic Talisman Card */}
             <div className="fixed top-0 left-[-9999px] z-[-10] pointer-events-none">
-              <div id="ig-story-card" className="w-[1080px] h-[1920px] pt-12 pb-16 bg-zinc-950 rounded-3xl border border-zinc-800 p-16 flex flex-col items-center justify-between relative overflow-hidden shadow-2xl">
-                <div className="relative z-10 w-full text-center mt-6">
-                  <div className="text-zinc-400 font-bold mb-6 uppercase tracking-widest text-4xl">My Cosmic Soulmate</div>
-                  <div className="text-[52px] font-black text-white bg-black/80 py-8 px-12 rounded-[3rem] border border-white/10 shadow-2xl flex flex-col items-center justify-center gap-2 w-[900px] mx-auto">
-                    <span>{userName ? userName.toUpperCase() : "ME"} ❤️</span>
-                    <span className="text-zinc-200">{matchType === 'idol' ? selectedIdol.name : customName}</span>
-                  </div>
-                </div>
-                <div className="relative z-10 my-10">
-                  <div className={`w-[540px] h-[1050px] bg-[#0A0A0A] rounded-[4rem] flex flex-col items-center justify-between relative overflow-hidden border-[4px] border-t-zinc-300 border-l-zinc-300 border-b-zinc-500 border-r-zinc-500 ${isUltraRare ? 'ring-4 ring-zinc-300' : ''}`}>
-                    <div className="mt-16 w-32 h-32 flex items-center justify-center text-yellow-400 font-brush-cn text-8xl font-bold">{userElement === 'Fire' ? '火' : userElement === 'Water' ? '水' : userElement === 'Wood' ? '木' : userElement === 'Metal' ? '金' : '土'}</div>
-                    <div className="text-white text-[120px] font-serif-kr font-bold flex flex-col items-center leading-[1.1]">
-                      {result.talisman.text.split('').map((char, i) => (<span key={i}>{char}</span>))}
+              {(() => {
+                const storyThemes = {
+                  Fire: { hanja: '火', label: 'FIRE • 丙丁火', border: 'from-amber-300 via-red-500 to-yellow-500', bg: 'from-[#1a0707] via-[#0d0505] to-[#050505]', accent: '#fcd34d', ring: '#f59e0b', glow: 'rgba(239,68,68,0.28)' },
+                  Water: { hanja: '水', label: 'WATER • 壬癸水', border: 'from-cyan-200 via-blue-500 to-indigo-500', bg: 'from-[#061220] via-[#050911] to-[#050505]', accent: '#67e8f9', ring: '#38bdf8', glow: 'rgba(59,130,246,0.28)' },
+                  Wood: { hanja: '木', label: 'WOOD • 甲乙木', border: 'from-emerald-200 via-green-500 to-amber-400', bg: 'from-[#061a11] via-[#050e0a] to-[#050505]', accent: '#6ee7b7', ring: '#34d399', glow: 'rgba(16,185,129,0.28)' },
+                  Metal: { hanja: '金', label: 'METAL • 庚辛金', border: 'from-white via-zinc-300 to-violet-400', bg: 'from-[#14141d] via-[#0a0a0f] to-[#050505]', accent: '#e4e4e7', ring: '#d4d4d8', glow: 'rgba(196,181,253,0.28)' },
+                  Earth: { hanja: '土', label: 'EARTH • 戊己土', border: 'from-yellow-200 via-amber-500 to-yellow-700', bg: 'from-[#1c1506] via-[#0e0b04] to-[#050505]', accent: '#fde047', ring: '#eab308', glow: 'rgba(234,179,8,0.32)' },
+                };
+                const st = storyThemes[userElement] || storyThemes.Earth;
+                return (
+                  <div
+                    id="ig-story-card"
+                    className="w-[1080px] h-[1920px] pt-14 pb-16 px-14 bg-[#07070a] flex flex-col items-center justify-between relative overflow-hidden"
+                    style={{ backgroundImage: `radial-gradient(circle at 50% 48%, ${st.glow} 0%, transparent 55%)` }}
+                  >
+                    {/* Header Pair Banner */}
+                    <div className="relative z-10 w-full text-center mt-4">
+                      <div className="text-zinc-400 font-bold mb-5 uppercase tracking-[0.35em] text-3xl">MY COSMIC SOULMATE TALISMAN</div>
+                      <div className="text-[48px] font-black text-white bg-black/75 py-6 px-10 rounded-[2.5rem] border border-amber-400/25 shadow-2xl flex flex-col items-center justify-center gap-1 w-[920px] mx-auto">
+                        <span>{userName ? userName.toUpperCase() : "ME"} ❤️ {matchType === 'idol' ? selectedIdol.name : customName}</span>
+                        <span className="text-2xl font-mono text-amber-300/90 tracking-widest uppercase">
+                          {result.score}% COSMIC RESONANCE • {result.relationship}
+                        </span>
+                      </div>
                     </div>
-                    <div className="w-full flex flex-col items-center mb-8 px-4 text-center">
-                      <div className="text-yellow-400 font-bold text-3xl tracking-[0.2em] uppercase mb-3">{result.talisman.en}</div>
-                      <div className="text-zinc-400 text-xl uppercase">{result.talisman.desc}</div>
+
+                    {/* Exact 1:1 Holographic Talisman Card Visual */}
+                    <div className="relative z-10 my-6">
+                      <div className={`p-[6px] rounded-[4.2rem] bg-gradient-to-br ${st.border} shadow-[0_0_90px_rgba(234,179,8,0.35)]`}>
+                        <div className={`w-[580px] h-[1080px] rounded-[3.9rem] bg-gradient-to-b ${st.bg} flex flex-col items-center justify-between relative overflow-hidden px-10 py-12`}>
+                          {/* Inner thin metallic hairline frame */}
+                          <div className="absolute inset-6 rounded-[2.8rem] border border-amber-300/25 pointer-events-none" />
+
+                          {/* 4 Traditional Gold Corner L-Brackets */}
+                          <div className="absolute top-10 left-10 w-10 h-10 border-t-[4px] border-l-[4px] rounded-tl-md" style={{ borderColor: st.ring }} />
+                          <div className="absolute top-10 right-10 w-10 h-10 border-t-[4px] border-r-[4px] rounded-tr-md" style={{ borderColor: st.ring }} />
+                          <div className="absolute bottom-10 left-10 w-10 h-10 border-b-[4px] border-l-[4px] rounded-bl-md" style={{ borderColor: st.ring }} />
+                          <div className="absolute bottom-10 right-10 w-10 h-10 border-b-[4px] border-r-[4px] rounded-br-md" style={{ borderColor: st.ring }} />
+
+                          {/* Subtle Diagonal Holographic Sheen */}
+                          <div
+                            className="absolute inset-0 pointer-events-none opacity-25"
+                            style={{ background: 'linear-gradient(125deg, transparent 20%, rgba(255,255,255,0.22) 45%, rgba(253,224,71,0.18) 52%, transparent 72%)' }}
+                          />
+
+                          {/* Celestial Sacred Geometry Circle Watermark */}
+                          <svg className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[430px] h-[430px] opacity-20 pointer-events-none" viewBox="0 0 200 200">
+                            <circle cx="100" cy="100" r="88" fill="none" stroke={st.ring} strokeWidth="0.9" strokeDasharray="3 4" />
+                            <circle cx="100" cy="100" r="68" fill="none" stroke={st.ring} strokeWidth="0.8" />
+                            <polygon points="100,18 171,141 29,141" fill="none" stroke={st.ring} strokeWidth="0.8" />
+                            <polygon points="100,182 29,59 171,59" fill="none" stroke={st.ring} strokeWidth="0.8" />
+                          </svg>
+
+                          {/* Top Element Label & Hanja Crest */}
+                          <div className="relative z-10 flex flex-col items-center mt-4">
+                            <div className="text-zinc-400 font-mono text-2xl tracking-[0.3em] uppercase mb-5">{st.label}</div>
+                            <div className="text-7xl font-serif font-black" style={{ color: st.accent }}>{st.hanja}</div>
+                          </div>
+
+                          {/* Center Vertical Golden Calligraphy + Crimson Seal Stamp */}
+                          <div className="relative z-10 flex items-center justify-center my-auto">
+                            <div
+                              className="text-[124px] font-serif font-black flex flex-col items-center leading-[1.08] tracking-tight"
+                              style={{ color: st.accent, textShadow: `0 0 36px ${st.glow}` }}
+                            >
+                              {result.talisman.text.split('').map((char, i) => (<span key={i}>{char}</span>))}
+                            </div>
+                            {/* Red Joseon Wax Seal Stamp (天命之印) */}
+                            <div className="absolute -right-20 bottom-6 w-20 h-20 rounded-xl bg-[#B42C25] border-2 border-red-300/60 shadow-[0_0_25px_rgba(180,44,37,0.65)] flex flex-col items-center justify-center text-[#FAF4E8] font-serif font-black text-2xl leading-tight">
+                              <span>天命</span>
+                              <span>之印</span>
+                            </div>
+                          </div>
+
+                          {/* Bottom Divider + Title + Edition */}
+                          <div className="relative z-10 w-full flex flex-col items-center text-center mb-2">
+                            <div className="w-36 h-[2px] mb-5 opacity-70" style={{ backgroundColor: st.ring }} />
+                            <div className="font-black text-3xl tracking-[0.22em] uppercase mb-2" style={{ color: st.accent }}>
+                              {result.talisman.en}
+                            </div>
+                            <div className="text-zinc-300 text-xl tracking-wider uppercase mb-5">{result.talisman.desc}</div>
+                            <div className="text-zinc-500 font-mono text-lg tracking-[0.25em] uppercase">
+                              K-ORACLE // 2027 COLLECTION
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Footer URL Pill */}
+                    <div className="relative z-10 text-center mb-4">
+                      <div className="w-fit mx-auto bg-zinc-900/90 border border-amber-400/30 text-amber-200 py-5 px-14 rounded-full font-mono font-bold text-3xl tracking-[0.2em]">
+                        WWW.THEKORACLE.COM
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div className="relative z-10 text-center mb-6">
-                  <div className="text-[180px] leading-none font-black text-violet-400 mb-6">{result.score}%</div>
-                  <div className="w-fit mx-auto bg-zinc-900 border border-zinc-800 text-zinc-300 py-6 px-12 rounded-full font-bold text-3xl tracking-widest">www.thekoracle.com</div>
-                </div>
-              </div>
+                );
+              })()}
             </div>
           </div>
         )}
