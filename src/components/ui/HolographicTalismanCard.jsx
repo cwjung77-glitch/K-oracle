@@ -328,7 +328,7 @@ export default function HolographicTalismanCard({
                   ROYAL MANSERYEOK SEAL
                 </div>
                 <div className="text-sm font-black text-white tracking-widest uppercase">
-                  天命認證書 • DESTINY DECREE
+                  천명 인증서 • DESTINY DECREE
                 </div>
                 <div className="w-16 h-px bg-yellow-500/40 mx-auto mt-2" />
               </div>
@@ -337,11 +337,14 @@ export default function HolographicTalismanCard({
               <div className="relative z-10 w-full space-y-3 my-auto py-2">
                 <div className="bg-black/60 border border-white/10 rounded-xl p-3">
                   <div className="text-[9px] text-zinc-500 uppercase tracking-widest mb-1">Cosmic Bond</div>
-                  <div className="text-xs font-black text-white truncate">
-                    {userName || 'YOU'} {partnerName ? `❤️ ${partnerName.split(' (')[0]}` : ''}
+                  <div className="text-xs font-black text-white leading-snug break-words flex flex-col items-center">
+                    <span>{userName || 'YOU'}</span>
+                    {partnerName && (
+                      <span className="text-pink-300 mt-0.5">❤️ {partnerName.split(' (')[0]}</span>
+                    )}
                   </div>
                   {score && (
-                    <div className={`text-xl font-black mt-0.5 ${theme.accentText}`}>
+                    <div className={`text-xl font-black mt-1 ${theme.accentText}`}>
                       {score}% Resonance
                     </div>
                   )}
@@ -368,11 +371,11 @@ export default function HolographicTalismanCard({
                   </div>
                 </div>
 
-                {/* Royal Vermilion Stamp */}
+                {/* Royal Korean Hangul Vermilion Stamp */}
                 <div className="pt-1 flex justify-center">
                   <div className="w-12 h-12 rounded-md bg-red-800/90 border-2 border-red-400 shadow-[0_0_20px_rgba(220,38,38,0.5)] flex flex-col items-center justify-center leading-tight">
-                    <span className="text-xs font-serif text-red-100 font-black tracking-widest">天命</span>
-                    <span className="text-xs font-serif text-red-100 font-black tracking-widest">認證</span>
+                    <span className="text-xs font-serif text-red-100 font-black tracking-widest">천명</span>
+                    <span className="text-xs font-serif text-red-100 font-black tracking-widest">인증</span>
                   </div>
                 </div>
               </div>

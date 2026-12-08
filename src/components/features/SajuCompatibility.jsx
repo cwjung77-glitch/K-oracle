@@ -192,28 +192,26 @@ export default function SajuCompatibility({ onUnlockPremium }) {
     if (!card) return;
     setBusy(true);
     try {
+      // Offscreen cards are already full-HD 1080px wide; pixelRatio 1 avoids 4.5MB server limits & renders crisply
       const dataUrl = await toPng(card, {
         cacheBust: true,
-        pixelRatio: 2,
+        pixelRatio: 1,
         backgroundColor: bgHex,
         style: { transform: 'scale(1)', transformOrigin: 'top left' },
       });
-      const res = await fetch('/api/download-image', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ dataUrl }),
-      });
-      if (!res.ok) throw new Error("Failed to generate download");
-      const blob = await res.blob();
+
+      // Direct client-side Blob download (instant, zero Vercel 4.5MB payload failures)
+      const blob = await (await fetch(dataUrl)).blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename;
+      a.download = filename.replace(/\.jpg$/i, '.png');
       document.body.appendChild(a);
       a.click();
-      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     } catch (err) {
-      console.error(err);
+      console.error('Card export error:', err);
       alert("Failed to download image. Try again.");
     } finally {
       setBusy(false);
@@ -870,51 +868,51 @@ export default function SajuCompatibility({ onUnlockPremium }) {
 
                 {/* Main Content Canvas */}
                 <div className="flex-1 px-16 py-12 flex flex-col justify-between relative z-20">
-                  {/* Editorial Royal Scroll Header */}
-                  <div className="flex justify-between items-start border-b-2 border-[#D4C3A1] pb-7">
-                    <div>
-                      <div className="flex items-center gap-3 text-lg font-mono tracking-[0.35em] text-[#B42C25] font-bold uppercase">
-                        <span>朝鮮命理畫帖</span>
+                  {/* Editorial Royal Scroll Header (Distinctly Korean Hangul + English) */}
+                  <div className="flex justify-between items-center gap-6 border-b-2 border-[#D4C3A1] pb-7">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-3 text-base font-mono tracking-[0.25em] text-[#B42C25] font-bold uppercase whitespace-nowrap">
+                        <span>서울 사주 화첩</span>
                         <span className="text-[#C5B18B]">•</span>
                         <span>K-ORACLE SEOUL</span>
                       </div>
-                      <div className="text-[46px] font-serif font-black tracking-tight mt-2 text-[#181A24] leading-tight">
+                      <div className="text-[44px] font-serif font-black tracking-tight mt-2 text-[#181A24] leading-tight">
                         {(userName || 'YOU').toUpperCase()}{' '}
-                        <span className="text-[#B42C25] font-serif mx-1">緣</span>{' '}
+                        <span className="text-[#B42C25] font-sans font-light mx-1">×</span>{' '}
                         {matchType === 'idol' ? selectedIdolName : customName}
                       </div>
                     </div>
 
-                    {/* Authentic Engraved Vermilion Seal (天命之印) */}
+                    {/* Authentic Korean Hangul Vermilion Seal (서울 천명) */}
                     <div className="w-24 h-24 rounded-lg bg-[#B42C25] p-1.5 shadow-md shrink-0">
-                      <div className="w-full h-full rounded border-2 border-[#FAF4E8]/75 flex flex-col items-center justify-center text-[#FAF4E8] font-serif font-black text-[28px] leading-[1.05] tracking-widest">
-                        <span>天命</span>
-                        <span>之印</span>
+                      <div className="w-full h-full rounded border-2 border-[#FAF4E8]/75 flex flex-col items-center justify-center text-[#FAF4E8] font-serif font-black text-[26px] leading-[1.1] tracking-widest">
+                        <span>서울</span>
+                        <span>천명</span>
                       </div>
                     </div>
                   </div>
 
                   {/* Center Spread: Left Royal Medallion + Right Traditional Ledger */}
                   <div className="my-auto grid grid-cols-12 gap-10 items-center py-6">
-                    {/* Left: Traditional Circular Seal Medallion + Vertical/Brush Talisman */}
+                    {/* Left: Traditional Circular Seal Medallion + Brush Talisman */}
                     <div className="col-span-6 bg-[#FFFDF8]/90 border-2 border-[#D4C3A1] p-9 flex flex-col items-center text-center relative shadow-sm">
                       <div className="absolute top-3 left-3 w-4 h-4 border-t-2 border-l-2 border-[#C5B18B]" />
                       <div className="absolute top-3 right-3 w-4 h-4 border-t-2 border-r-2 border-[#C5B18B]" />
                       <div className="absolute bottom-3 left-3 w-4 h-4 border-b-2 border-l-2 border-[#C5B18B]" />
                       <div className="absolute bottom-3 right-3 w-4 h-4 border-b-2 border-r-2 border-[#C5B18B]" />
 
-                      <div className="text-base font-mono font-bold uppercase tracking-[0.28em] text-[#7A6D5B] mb-4">
+                      <div className="text-sm font-mono font-bold uppercase tracking-[0.22em] text-[#7A6D5B] mb-5 whitespace-nowrap">
                         COSMIC RESONANCE • 인연 지수
                       </div>
 
                       {/* Circular Ink & Gold Ring Medallion */}
                       <div className="w-60 h-60 rounded-full border-[3px] border-[#B42C25] p-2.5 flex items-center justify-center mb-5 bg-[#FAF3E4]">
                         <div className="w-full h-full rounded-full border border-dashed border-[#C5B18B] flex flex-col items-center justify-center">
-                          <div className="text-[106px] leading-none font-serif font-black text-[#B42C25]">
+                          <div className="text-[104px] leading-none font-serif font-black text-[#B42C25]">
                             {result.score}
                             <span className="text-5xl">%</span>
                           </div>
-                          <div className="text-xs font-mono font-bold uppercase tracking-[0.25em] text-[#6E6254] mt-1">
+                          <div className="text-xs font-mono font-bold uppercase tracking-[0.2em] text-[#6E6254] mt-1">
                             {result.relationship}
                           </div>
                         </div>
@@ -933,20 +931,20 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                       </div>
                     </div>
 
-                    {/* Right: Traditional Joseon Saju Ledger (명식 원국표) */}
+                    {/* Right: Traditional Korean Saju Ledger */}
                     <div className="col-span-6 space-y-5">
                       <div className="bg-[#FFFDF8]/90 border-2 border-[#D4C3A1] p-6 flex items-center gap-5">
                         <div className="w-20 h-20 bg-[#B42C25] text-[#FAF4E8] font-serif font-black text-4xl flex items-center justify-center shrink-0 border-2 border-[#8E1E19]">
-                          {result.userSaju?.day?.hanja || '命'}
+                          {result.userSaju?.day?.hanja || '명'}
                         </div>
-                        <div>
-                          <div className="text-xs font-mono font-bold uppercase tracking-[0.22em] text-[#7A6D5B]">
+                        <div className="min-w-0">
+                          <div className="text-xs font-mono font-bold uppercase tracking-[0.16em] text-[#7A6D5B] whitespace-nowrap">
                             MY DAY PILLAR • 나의 일주
                           </div>
-                          <div className="text-3xl font-serif font-black text-[#181A24] mt-1">
+                          <div className="text-3xl font-serif font-black text-[#181A24] mt-1.5 whitespace-nowrap">
                             {result.userSaju?.day?.stem || result.userElement}
                           </div>
-                          <div className="text-base font-bold text-[#6E6254]">
+                          <div className="text-base font-bold text-[#6E6254] mt-0.5">
                             {result.userSaju?.day?.branch || ''}
                           </div>
                         </div>
@@ -954,16 +952,16 @@ export default function SajuCompatibility({ onUnlockPremium }) {
 
                       <div className="bg-[#FFFDF8]/90 border-2 border-[#D4C3A1] p-6 flex items-center gap-5">
                         <div className="w-20 h-20 bg-[#1E2E52] text-[#FAF4E8] font-serif font-black text-4xl flex items-center justify-center shrink-0 border-2 border-[#121D36]">
-                          {result.targetSaju?.day?.hanja || '緣'}
+                          {result.targetSaju?.day?.hanja || '연'}
                         </div>
-                        <div>
-                          <div className="text-xs font-mono font-bold uppercase tracking-[0.22em] text-[#7A6D5B]">
-                            PARTNER DAY PILLAR • 인연 일주
+                        <div className="min-w-0">
+                          <div className="text-xs font-mono font-bold uppercase tracking-[0.16em] text-[#7A6D5B] whitespace-nowrap">
+                            PARTNER PILLAR • 상대 일주
                           </div>
-                          <div className="text-3xl font-serif font-black text-[#181A24] mt-1">
+                          <div className="text-3xl font-serif font-black text-[#181A24] mt-1.5 whitespace-nowrap">
                             {result.targetSaju?.day?.stem || result.theirElement}
                           </div>
-                          <div className="text-base font-bold text-[#6E6254]">
+                          <div className="text-base font-bold text-[#6E6254] mt-0.5">
                             {result.targetSaju?.day?.branch || ''}
                           </div>
                         </div>
@@ -971,13 +969,13 @@ export default function SajuCompatibility({ onUnlockPremium }) {
 
                       {result.groupLeaderboard?.length > 1 ? (
                         <div className="bg-[#181A24] text-[#FAF4E8] border-2 border-[#D4A23C] p-6 relative">
-                          <div className="text-xs font-mono font-bold uppercase tracking-[0.28em] text-[#E5B85B] mb-3 border-b border-white/15 pb-2">
+                          <div className="text-xs font-mono font-bold uppercase tracking-[0.24em] text-[#E5B85B] mb-3 border-b border-white/15 pb-2">
                             TOP 3 SYNERGY IN {result.groupName}
                           </div>
                           <div className="space-y-2">
                             {result.groupLeaderboard.slice(0, 3).map((m, i) => (
                               <div key={m.idol.id} className="flex justify-between items-center text-2xl font-serif font-bold">
-                                <span>{i === 0 ? '一.' : i === 1 ? '二.' : '三.'} {m.memberName}</span>
+                                <span>{i + 1}. {m.memberName}</span>
                                 <span className="text-[#E5B85B] font-mono">{m.score}%</span>
                               </div>
                             ))}
@@ -985,8 +983,8 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                         </div>
                       ) : (
                         <div className="bg-[#181A24] text-[#FAF4E8] border-2 border-[#D4A23C] p-6">
-                          <div className="text-xs font-mono font-bold uppercase tracking-[0.28em] text-[#E5B85B] mb-2">
-                            ROYAL MANSERYEOK VERIFICATION
+                          <div className="text-xs font-mono font-bold uppercase tracking-[0.24em] text-[#E5B85B] mb-2">
+                            KOREAN MANSERYEOK VERIFICATION
                           </div>
                           <div className="text-lg font-serif text-[#FAF4E8]/90 leading-relaxed">
                             Calculated via 24 Solar Terms &amp; Korean True Solar Time (-30m) Precision Engine.
@@ -1084,10 +1082,10 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                             >
                               {result.talisman.text.split('').map((char, i) => (<span key={i}>{char}</span>))}
                             </div>
-                            {/* Red Joseon Wax Seal Stamp (天命之印) */}
+                            {/* Red Korean Hangul Seal Stamp (서울 천명) */}
                             <div className="absolute -right-20 bottom-6 w-20 h-20 rounded-xl bg-[#B42C25] border-2 border-red-300/60 shadow-[0_0_25px_rgba(180,44,37,0.65)] flex flex-col items-center justify-center text-[#FAF4E8] font-serif font-black text-2xl leading-tight">
-                              <span>天命</span>
-                              <span>之印</span>
+                              <span>서울</span>
+                              <span>천명</span>
                             </div>
                           </div>
 
