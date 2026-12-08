@@ -49,12 +49,6 @@ export async function POST(req) {
         doc.rect(0, 0, doc.page.width, doc.page.height).fill('#FAF7F2');
         doc.rect(20, 20, doc.page.width - 40, doc.page.height - 40).lineWidth(1.2).strokeColor('#C8B4AA').stroke();
         doc.rect(26, 26, doc.page.width - 52, doc.page.height - 52).lineWidth(0.5).strokeColor('#E3D5CE').stroke();
-        if (beautyPageNum > 1) {
-          doc.font(fontSans).fillColor('#8C767F').fontSize(8).text('K-ORACLE SEOUL  •  CHEONGDAM ATELIER VIP DOSSIER', 48, 34, { width: 320 });
-          doc.font(fontSans).fillColor('#8C767F').fontSize(8).text(`PAGE 0${beautyPageNum}`, doc.page.width - 120, 34, { width: 72, align: 'right' });
-          doc.moveTo(48, 48).lineTo(doc.page.width - 48, 48).lineWidth(0.4).strokeColor('#E3D5CE').stroke();
-          doc.font(fontSans).fillColor('#9A878E').fontSize(7.5).text('WWW.THEKORACLE.COM  •  CONFIDENTIAL PERSONAL COLOR DOSSIER', 48, doc.page.height - 42, { align: 'center', width: doc.page.width - 96 });
-        }
         doc.fillColor('#231F20');
       } else {
         doc.rect(0, 0, doc.page.width, doc.page.height).fill(bgColor);
@@ -436,11 +430,13 @@ export async function POST(req) {
       };
 
       const addIvoryHeader = (eyebrow, title, subtitle) => {
-        doc.font(fontSansBold).fillColor(plum).fontSize(9).text(eyebrow.toUpperCase(), 50, 62, { characterSpacing: 3 });
-        doc.font(fontSerifBold).fillColor(ink).fontSize(21).text(title, 50, 77);
-        doc.font(fontSerifItalic).fillColor(mutedInk).fontSize(10.5).text(subtitle, 50, 105);
-        doc.moveTo(50, 124).lineTo(doc.page.width - 50, 124).lineWidth(0.8).strokeColor('#D8C5BC').stroke();
-        doc.y = 140;
+        doc.font(fontSans).fillColor('#8C767F').fontSize(7.5).text('K-ORACLE SEOUL  •  CHEONGDAM ATELIER VIP DOSSIER', 50, 50, { width: 320, lineBreak: false });
+        doc.font(fontSans).fillColor('#8C767F').fontSize(7.5).text(`PAGE 0${beautyPageNum}`, doc.page.width - 122, 50, { width: 72, align: 'right', lineBreak: false });
+        doc.font(fontSansBold).fillColor(plum).fontSize(9).text(eyebrow.toUpperCase(), 50, 68, { characterSpacing: 3 });
+        doc.font(fontSerifBold).fillColor(ink).fontSize(20).text(title, 50, 83);
+        doc.font(fontSerifItalic).fillColor(mutedInk).fontSize(10.5).text(subtitle, 50, 110);
+        doc.moveTo(50, 128).lineTo(doc.page.width - 50, 128).lineWidth(0.8).strokeColor('#D8C5BC').stroke();
+        doc.y = 142;
       };
 
       // ---------------- PAGE 1: VOGUE KOREA EDITORIAL COVER (IVORY) ----------------

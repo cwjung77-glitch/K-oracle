@@ -755,13 +755,19 @@ export default function BeautyDeepDiveReport({ lang = "en" }) {
                     },
                   }),
                 });
+                if (!res.ok) throw new Error(`PDF server error (${res.status})`);
                 const blob = await res.blob();
                 const url = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
                 a.href = url;
                 a.download = `K_Oracle_Cheongdam_Beauty_${userTone.replace(/\s+/g, '_')}.pdf`;
+                document.body.appendChild(a);
                 a.click();
-                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+                setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+              } catch (err) {
+                console.error('Beauty PDF download error:', err);
+                alert(isKo ? 'PDF 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.' : 'PDF generation failed. Please try again in a moment.');
               } finally {
                 setIsDownloadingPdf(false);
               }

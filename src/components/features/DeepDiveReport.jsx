@@ -1383,31 +1383,39 @@ export default function DeepDiveReport({ lang = "en" }) {
 
         <button
           onClick={async () => {
-            const res = await fetch('/api/download-pdf', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                type: "saju",
-                lang,
-                plan,
-                data: {
-                  content: aiReport,
-                  karma: karmaReport || localStorage.getItem("aiKarma"),
-                  dob: userDobDisplay,
-                  archetype: reportData?.archetype,
-                  poeticHook: reportData?.poeticHook,
-                  elementalBalance: reportData?.elementalBalance,
-                  sajuChart: reportData?.sajuChart,
-                },
-              }),
-            });
-            const blob = await res.blob();
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'K_Oracle_Saju_Report.pdf';
-            a.click();
-            window.URL.revokeObjectURL(url);
+            try {
+              const res = await fetch('/api/download-pdf', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  type: "saju",
+                  lang,
+                  plan,
+                  data: {
+                    content: aiReport,
+                    karma: karmaReport || localStorage.getItem("aiKarma"),
+                    dob: userDobDisplay,
+                    archetype: reportData?.archetype,
+                    poeticHook: reportData?.poeticHook,
+                    elementalBalance: reportData?.elementalBalance,
+                    sajuChart: reportData?.sajuChart,
+                  },
+                }),
+              });
+              if (!res.ok) {
+                throw new Error(`PDF export failed (${res.status})`);
+              }
+              const blob = await res.blob();
+              const url = window.URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'K_Oracle_Saju_Report.pdf';
+              a.click();
+              window.URL.revokeObjectURL(url);
+            } catch (err) {
+              console.error('Saju PDF download error:', err);
+              alert(lang === 'ko' ? 'PDF 생성 중 일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.' : 'Temporary error generating your PDF. Please try again in a moment.');
+            }
           }}
           disabled={isGenerating || error}
           className={`w-full py-5 rounded-2xl font-black text-lg flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 transition-colors disabled:opacity-50 ${
