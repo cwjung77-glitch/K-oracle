@@ -137,7 +137,7 @@ export default function OracleLanding() {
               onClick={() => setShowLogin(true)}
               className="w-8 h-8 sm:w-auto sm:h-auto sm:px-5 sm:py-2 flex items-center justify-center text-[10px] sm:text-xs font-bold tracking-widest bg-white text-black rounded-full hover:bg-zinc-200 transition-colors uppercase whitespace-nowrap"
             >
-              <span className="hidden sm:inline">Log In</span>
+              <span className="hidden sm:inline">VIP Sync</span>
               <User size={14} className="sm:hidden" />
             </button>
           </div>

@@ -21,16 +21,29 @@ export async function generateMetadata({ params }) {
   if (!idolData) return { title: 'Not Found', robots: { index: false, follow: false } };
   
   const { member, group } = parseIdolName(idolData.name);
+  const titleText = `${member} (${group}) Saju & Astrology Chart - K-Oracle`;
+  const descText = `Explore the Korean Saju (Four Pillars of Destiny) of ${member} from ${group}. Discover their cosmic blueprint and check your romantic compatibility!`;
+  const ogImg = `https://www.thekoracle.com/api/og?title=${encodeURIComponent(`${member} (${group}) Korean Saju & Compatibility`)}&type=saju`;
+
   return {
-    title: `${member} (${group}) Saju & Astrology Chart - K-Oracle`,
-    description: `Explore the Korean Saju (Four Pillars of Destiny) of ${member} from ${group}. Discover their cosmic blueprint and check your romantic compatibility!`,
+    title: titleText,
+    description: descText,
     alternates: {
       canonical: `/idols/${slug}`,
     },
     openGraph: {
-      title: `${member} (${group}) Saju & Astrology Chart - K-Oracle`,
-      description: `Explore the Korean Saju (Four Pillars of Destiny) of ${member} from ${group}. Discover their cosmic blueprint and check your romantic compatibility!`,
+      title: titleText,
+      description: descText,
       url: `https://www.thekoracle.com/idols/${slug}`,
+      siteName: 'K-Oracle',
+      type: 'profile',
+      images: [{ url: ogImg, width: 1200, height: 630, alt: titleText }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: titleText,
+      description: descText,
+      images: [ogImg],
     },
   };
 }

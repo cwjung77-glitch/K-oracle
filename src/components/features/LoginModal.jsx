@@ -1,50 +1,100 @@
 ﻿"use client";
 
-import React from 'react';
-import { UserCircle2, AlertCircle } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { ShieldCheck, Sparkles, Mail, CheckCircle2, X } from 'lucide-react';
 
 export default function LoginModal({ isOpen, onClose }) {
+  const [email, setEmail] = useState('');
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    if (isOpen && typeof window !== 'undefined') {
+      const existing = localStorage.getItem('buyerEmail') || '';
+      setEmail(existing);
+      setSaved(false);
+    }
+  }, [isOpen]);
+
   if (!isOpen) return null;
+
+  const handleSave = (e) => {
+    e.preventDefault();
+    const cleaned = email.trim();
+    if (!cleaned || !cleaned.includes('@')) return;
+    try {
+      localStorage.setItem('buyerEmail', cleaned);
+      const subs = JSON.parse(localStorage.getItem('kOracleSubscribers') || '[]');
+      if (!subs.some((s) => s.email === cleaned)) {
+        subs.push({ email: cleaned, date: new Date().toISOString(), source: 'member_sync' });
+        localStorage.setItem('kOracleSubscribers', JSON.stringify(subs));
+      }
+    } catch {}
+    setSaved(true);
+  };
 
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
-      <div className="w-full max-w-sm bg-[#0a0a0a] rounded-3xl border border-zinc-800 shadow-[0_0_50px_rgba(0,0,0,0.8)] overflow-hidden animate-in zoom-in-95 duration-200">
-        
-        <div className="p-8 text-center relative">
-          <button 
-            onClick={onClose} 
-            className="absolute top-4 right-4 text-zinc-500 hover:text-white transition-colors"
-          >
-            ✕
-          </button>
-          
-          <div className="w-16 h-16 bg-zinc-900 rounded-full flex items-center justify-center mx-auto mb-6 border border-zinc-800">
-            <UserCircle2 size={32} className="text-zinc-400" />
-          </div>
-          
-          <h2 className="text-2xl font-black text-white mb-2 tracking-tight">Login Coming Soon</h2>
-          
-          <div className="bg-blue-500/10 border border-blue-500/20 rounded-xl p-4 mb-6 flex items-start gap-3 text-left">
-            <AlertCircle size={18} className="text-blue-400 shrink-0 mt-0.5" />
-            <p className="text-sm text-blue-200/80 leading-relaxed">
-              Social login and account features will be available in the official launch. For this beta MVP, you can experience all free scans and premium reports without signing up!
-            </p>
-          </div>
-
-          <div className="space-y-3 opacity-50 grayscale pointer-events-none">
-            <div className="w-full py-3.5 rounded-xl bg-white text-black font-bold flex items-center justify-center gap-2">
-              Continue with Apple
-            </div>
-            <div className="w-full py-3.5 rounded-xl bg-zinc-800 text-white font-bold flex items-center justify-center gap-2">
-              Continue with Google
-            </div>
-          </div>
-
-          <button 
+      <div className="w-full max-w-md bg-[#0c0c10] rounded-3xl border border-violet-500/30 shadow-[0_0_60px_rgba(139,92,246,0.2)] overflow-hidden animate-in zoom-in-95 duration-200 text-left">
+        <div className="p-7 sm:p-8 relative">
+          <button
+            type="button"
             onClick={onClose}
-            className="w-full mt-6 py-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold transition-colors"
+            aria-label="Close member access modal"
+            className="absolute top-5 right-5 p-1.5 rounded-full bg-zinc-900 text-zinc-400 hover:text-white transition-colors"
           >
-            Got it, thanks!
+            <X size={18} />
+          </button>
+
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold uppercase tracking-widest mb-4">
+            <ShieldCheck size={13} /> Zero-Signup Privacy Access
+          </div>
+
+          <h2 className="text-2xl font-black text-white mb-2 tracking-tight">
+            No Password Needed
+          </h2>
+          <p className="text-sm text-zinc-400 leading-relaxed mb-6">
+            K-Oracle unlocks all free scans and VIP reports instantly without forcing account registration. Save your email below to auto-fill checkout receipts and sync your VIP reading alerts.
+          </p>
+
+          {saved ? (
+            <div className="p-5 rounded-2xl bg-emerald-950/50 border border-emerald-500/40 text-center space-y-2 mb-5">
+              <CheckCircle2 size={28} className="text-emerald-400 mx-auto" />
+              <div className="text-white font-black text-base">VIP Email Synced!</div>
+              <p className="text-xs text-emerald-200/80">
+                Your email (<span className="font-mono">{email}</span>) is ready for instant Gumroad receipts &amp; monthly Daewoon updates.
+              </p>
+            </div>
+          ) : (
+            <form onSubmit={handleSave} className="space-y-3 mb-5">
+              <label className="block text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+                VIP Receipt &amp; Sync Email
+              </label>
+              <div className="relative">
+                <Mail size={16} className="absolute left-3.5 top-3.5 text-zinc-500" />
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full bg-zinc-900 border border-zinc-700 rounded-xl pl-10 pr-4 py-3 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-violet-400"
+                />
+              </div>
+              <button
+                type="submit"
+                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-black text-sm flex items-center justify-center gap-2 transition-all shadow-lg"
+              >
+                <Sparkles size={15} /> Save &amp; Continue Instantly
+              </button>
+            </form>
+          )}
+
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-full py-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 font-bold text-xs transition-colors"
+          >
+            Continue Without Email
           </button>
         </div>
       </div>
