@@ -27,6 +27,7 @@ export default function OracleLanding() {
   const [showKo, setShowKo] = useState(false);
   const [recentHistory, setRecentHistory] = useState([]);
   const [resetKey, setResetKey] = useState(0);
+  const [selectedHeroPersona, setSelectedHeroPersona] = useState('royal');
 
   useEffect(() => {
     try {
@@ -92,17 +93,24 @@ export default function OracleLanding() {
 
   return (
     <div className="relative min-h-screen bg-[#050505] text-white aurora-bg font-sans selection:bg-zinc-100 selection:text-black pb-24 overflow-x-hidden">
-      {/* Premium Cosmic Aurora Background */}
+      {/* Neo-Joseon Luxury Ambient Aurora + Seoul Moonlight Glow */}
       <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[70%] bg-purple-600/20 blur-[150px] rounded-full mix-blend-screen animate-pulse pointer-events-none" style={{ animationDuration: '8s' }} />
-      <div className="absolute top-[10%] right-[-10%] w-[50%] h-[80%] bg-zinc-600/15 blur-[150px] rounded-full mix-blend-screen animate-pulse pointer-events-none" style={{ animationDuration: '12s', animationDelay: '2s' }} />
+      <div className="absolute top-[-5%] right-[-5%] w-[45%] h-[55%] bg-amber-500/10 blur-[150px] rounded-full mix-blend-screen animate-pulse pointer-events-none" style={{ animationDuration: '12s', animationDelay: '2s' }} />
       <div className="absolute bottom-[-20%] left-[10%] w-[70%] h-[60%] bg-pink-600/15 blur-[150px] rounded-full mix-blend-screen animate-pulse pointer-events-none" style={{ animationDuration: '10s', animationDelay: '4s' }} />
 
       {/* Stardust Effect */}
       <div className="absolute inset-0 opacity-[0.2] pointer-events-none mix-blend-screen" style={{ backgroundImage: 'radial-gradient(circle at center, #ffffff 1px, transparent 1px)', backgroundSize: '48px 48px' }} />
       <div className="absolute inset-0 opacity-[0.1] pointer-events-none mix-blend-screen" style={{ backgroundImage: 'radial-gradient(circle at center, #ffffff 1.5px, transparent 1.5px)', backgroundSize: '72px 72px', backgroundPosition: '36px 36px' }} />
 
-      {/* Grid Texture Overlay */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff03_1px,transparent_1px),linear-gradient(to_bottom,#ffffff03_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
+      {/* Ultra-Subtle Hanok Changsal (Korean Window Lattice) Micro-Texture */}
+      <div
+        className="absolute inset-0 opacity-[0.04] pointer-events-none"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, #e5c27a 1px, transparent 1px), linear-gradient(to bottom, #e5c27a 1px, transparent 1px), linear-gradient(45deg, transparent 48.5%, #e5c27a 49.5%, #e5c27a 50.5%, transparent 51.5%)',
+          backgroundSize: '48px 48px',
+        }}
+      />
 
       {/* Navbar */}
       <nav className="fixed w-full top-0 z-50 border-b border-white/5 bg-[#050505]/60 backdrop-blur-xl">
@@ -145,35 +153,110 @@ export default function OracleLanding() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative pt-32 md:pt-48 pb-20 px-6 max-w-5xl mx-auto text-center z-10">
-        <div className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-black/40 border border-white/10 text-zinc-300 text-xs font-mono tracking-widest uppercase mb-10 backdrop-blur-md shadow-[0_0_15px_rgba(255,255,255,0.05)]">
-          <Sparkles size={14} className="text-zinc-300 animate-pulse" /> Cyber-Shamanism for the global generation
+      <section className="relative pt-28 md:pt-40 pb-16 px-6 max-w-5xl mx-auto text-center z-10">
+        {/* 85:15 Neo-Joseon Crimson Seal Badge */}
+        <div className="inline-flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full bg-black/55 border border-amber-400/25 text-zinc-200 text-[11px] sm:text-xs font-mono tracking-widest uppercase mb-8 backdrop-blur-md shadow-[0_0_24px_rgba(234,179,8,0.1)]">
+          <span className="w-6 h-6 rounded-full bg-[#B42C25] border border-amber-300/60 text-[#FAF4E8] font-serif font-black text-xs flex items-center justify-center shadow-inner">
+            命
+          </span>
+          <span>SEOUL EDITION • KOREAN SAJU &amp; K-BEAUTY</span>
         </div>
 
-        <h1 className="text-[11vw] sm:text-6xl md:text-8xl font-black leading-[1.1] tracking-tighter mb-8">
+        <h1 className="text-[11vw] sm:text-6xl md:text-8xl font-black leading-[1.1] tracking-tighter mb-7">
           <span className="block text-zinc-300 font-serif italic font-medium">Decode Your</span>
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-500 drop-shadow-lg">Destiny</span>
           <span className="text-zinc-600 font-sans font-light mx-1 sm:mx-4">&amp;</span>
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-300 via-purple-400 to-indigo-500 drop-shadow-lg">Aura</span>
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-pink-300 to-indigo-400 drop-shadow-lg">Aura</span>
         </h1>
 
-        <p className="text-lg md:text-xl text-zinc-400 max-w-2xl mx-auto leading-relaxed mb-10 font-light tracking-wide">
-          <strong className="text-zinc-200 font-medium">K-Oracle Saju</strong>: Ancient Korean astrology (Four Pillars of Destiny) meets modern K-Pop compatibility algorithms. Uncover the blueprint of your soul and the exact colors of your aesthetic.
+        <p className="text-base sm:text-lg md:text-xl text-zinc-400 max-w-2xl mx-auto leading-relaxed mb-9 font-light tracking-wide">
+          <strong className="text-zinc-200 font-medium">K-Oracle Seoul</strong>: Authentic Joseon Four Pillars (<span className="font-serif text-amber-200/90">四柱八字</span>) meets modern K-Pop compatibility &amp; Cheongdam 12-season personal color.
         </p>
 
         {/* Benchmarked Trust & Validation Proof Bar */}
-        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 max-w-3xl mx-auto mb-14 p-3 sm:p-4 rounded-2xl bg-zinc-900/60 border border-violet-500/20 backdrop-blur-md text-xs sm:text-sm text-zinc-300 shadow-[0_0_25px_rgba(139,92,246,0.1)]">
-          <div className="flex items-center gap-2 text-violet-300 font-bold">
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5 max-w-3xl mx-auto mb-10 p-3 sm:p-4 rounded-2xl bg-zinc-900/60 border border-amber-400/15 backdrop-blur-md text-xs sm:text-sm text-zinc-300 shadow-[0_0_25px_rgba(139,92,246,0.08)]">
+          <div className="flex items-center gap-2 text-amber-300 font-bold">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-            <span>Verified by 50+ Traditional Saju Masters</span>
+            <span>24 Solar Terms • True Solar Time (-30m)</span>
           </div>
           <span className="text-zinc-600 hidden sm:inline">&bull;</span>
           <div className="text-zinc-400">
-            <strong className="text-white">Dual-Layer AI Validation</strong> (0% Contradiction Guarantee)
+            <strong className="text-white">80-Year Daewoon</strong> &amp; Hanji Editorial Scroll
           </div>
           <span className="text-zinc-600 hidden sm:inline">&bull;</span>
-          <div className="text-yellow-400/90 font-medium">
-            30+ Pages Comprehensive Life Masterplan
+          <div className="text-violet-300 font-medium">
+            500+ K-Pop Idols • 12 Languages
+          </div>
+        </div>
+
+        {/* 85:15 Neo-Joseon Signature: Interactive 3 Seoul Oracle Masters Arched Preview Strip */}
+        <div className="max-w-3xl mx-auto mb-10">
+          <div className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.22em] text-amber-200/75 mb-3">
+            Choose Your Seoul Oracle Master • 한국 오리지널 3인 해석자
+          </div>
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+            {[
+              {
+                id: 'royal',
+                seal: '御命',
+                name: 'Royal Joseon',
+                sub: 'Court Astronomer',
+                img: '/images/report/persona-royal.jpg',
+                ring: 'border-amber-400/70 bg-amber-500/10 shadow-[0_0_24px_rgba(234,179,8,0.18)]',
+              },
+              {
+                id: 'cheongdam',
+                seal: '玄機',
+                name: 'Cheongdam',
+                sub: 'Luxury Director',
+                img: '/images/report/persona-cheongdam.jpg',
+                ring: 'border-emerald-400/70 bg-emerald-500/10 shadow-[0_0_24px_rgba(16,185,129,0.18)]',
+              },
+              {
+                id: 'genz',
+                seal: '星書',
+                name: 'Seoul Bestie',
+                sub: 'K-Pop Oracle',
+                img: '/images/report/persona-genz.jpg',
+                ring: 'border-fuchsia-400/70 bg-fuchsia-500/10 shadow-[0_0_24px_rgba(217,70,239,0.2)]',
+              },
+            ].map((m) => {
+              const isSelected = selectedHeroPersona === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedHeroPersona(m.id);
+                    try {
+                      localStorage.setItem('oraclePersona', m.id);
+                    } catch {}
+                    setActiveTab('saju');
+                    localStorage.setItem('purchasedProduct', 'saju');
+                    setHasPaid(false);
+                    setResetKey((k) => k + 1);
+                  }}
+                  className={`group p-2.5 sm:p-3.5 rounded-2xl border backdrop-blur-md transition-all flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-center sm:text-left ${
+                    isSelected
+                      ? m.ring
+                      : 'bg-zinc-900/55 border-white/10 hover:border-amber-300/40 hover:bg-zinc-900/80'
+                  }`}
+                >
+                  <div className="relative shrink-0">
+                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-t-full rounded-b-xl overflow-hidden border border-amber-300/40 shadow-md">
+                      <img src={m.img} alt={m.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                    </div>
+                    <span className="absolute -bottom-1 -right-1 px-1 py-0.2 rounded bg-[#B42C25] text-[#FAF4E8] font-serif text-[9px] font-black border border-amber-300/60">
+                      {m.seal}
+                    </span>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-black text-white truncate">{m.name}</div>
+                    <div className="text-[10px] sm:text-xs text-zinc-400 truncate">{m.sub}</div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
