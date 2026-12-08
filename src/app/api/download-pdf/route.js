@@ -493,7 +493,7 @@ export async function POST(req) {
         618,
         { align: 'center', width: doc.page.width - 150, lineGap: 5 }
       );
-      doc.font(fontSansBold).fillColor(celadon).fontSize(9.5).text('— Director Seo-Yul, Cheongdam Personal Color Atelier (Seoul)', 50, 665, { align: 'center', width: doc.page.width - 100 });
+      doc.font(fontSansBold).fillColor(celadon).fontSize(9.5).text('— Director Sora, Cheongdam Personal Color Atelier (Seoul)', 50, 665, { align: 'center', width: doc.page.width - 100 });
       doc.font(fontSans).fillColor(mutedInk).fontSize(8.5).text(`VIP EDITION  •  ${new Date().getFullYear()}  •  WWW.THEKORACLE.COM`, 50, 745, { align: 'center', width: doc.page.width - 100, characterSpacing: 2 });
 
       // ---------------- PAGE 2: BEST 9 VS WORST 3 DRAPING + JEWELRY METAL TEST ----------------

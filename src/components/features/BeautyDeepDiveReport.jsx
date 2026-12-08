@@ -1,7 +1,7 @@
 "use client";
 
 import { t } from '../../locales/i18n';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
@@ -63,6 +63,7 @@ export default function BeautyDeepDiveReport({ lang = "en" }) {
   const [editorialTheme, setEditorialTheme] = useState('ivory');
   const [largeText, setLargeText] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const audioRef = useRef(null);
   const [isSavingCard, setIsSavingCard] = useState(false);
   const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
   const [completedDays, setCompletedDays] = useState([]);
@@ -72,8 +73,8 @@ export default function BeautyDeepDiveReport({ lang = "en" }) {
     {
       role: 'stylist',
       text: isKo
-        ? '안녕하세요, VIP 고객님! 청담 퍼스널컬러 수석 디렉터 서율입니다. 분석된 리포트를 바탕으로 립 제품 추천, 염색 컬러, 코디 조합 등 궁금한 점을 편하게 물어보세요. (결제·환불 문의는 사람 담당자에게 즉시 연결됩니다.)'
-        : 'Welcome to the Cheongdam VIP Styling Lounge! I am Director Seo-Yul. Ask me anything about your 12-season makeup shades, salon hair formula, jewelry metals, or outfit combinations.',
+        ? '안녕하세요, VIP 고객님! 청담 퍼스널컬러 수석 디렉터 소라입니다. 분석된 리포트를 바탕으로 립 제품 추천, 염색 컬러, 코디 조합 등 궁금한 점을 편하게 물어보세요. (결제·환불 문의는 사람 담당자에게 즉시 연결됩니다.)'
+        : 'Welcome to the Cheongdam VIP Styling Lounge! I am Director Sora. Ask me anything about your 12-season makeup shades, salon hair formula, jewelry metals, or outfit combinations.',
     },
   ]);
   const [chatInput, setChatInput] = useState('');
@@ -88,6 +89,10 @@ export default function BeautyDeepDiveReport({ lang = "en" }) {
       if (Array.isArray(savedChecks)) setCompletedDays(savedChecks);
     } catch (e) {}
     return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
       if (typeof window !== 'undefined' && window.speechSynthesis) {
         window.speechSynthesis.cancel();
       }
@@ -105,23 +110,46 @@ export default function BeautyDeepDiveReport({ lang = "en" }) {
   };
 
   const handlePlayGreeting = () => {
-    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+    if (typeof window === 'undefined') return;
     if (isSpeaking) {
-      window.speechSynthesis.cancel();
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
       setIsSpeaking(false);
       return;
     }
-    const text = isKo
-      ? `안녕하세요, 청담 수석 디렉터 서율입니다. 당신의 ${userTone} 퍼스널컬러에 완벽히 맞춘 9색 팔레트와 살롱 헤어 포뮬러를 준비했습니다.`
-      : `Welcome to Cheongdam Atelier. I am Director Seo-Yul. Your bespoke ${userTone} nine-pan palette, makeup blueprint, and salon hair formula are ready.`;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = isKo ? 'ko-KR' : 'en-US';
-    utter.rate = 0.98;
-    utter.onend = () => setIsSpeaking(false);
-    utter.onerror = () => setIsSpeaking(false);
-    setIsSpeaking(true);
-    window.speechSynthesis.speak(utter);
+
+    const src = isKo ? '/audio/beauty-sora-ko.wav' : '/audio/beauty-sora-en.wav';
+    try {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      const audio = new Audio(src);
+      audioRef.current = audio;
+      audio.onended = () => setIsSpeaking(false);
+      audio.onerror = () => {
+        setIsSpeaking(false);
+        if (window.speechSynthesis) {
+          const text = isKo
+            ? `안녕하세요, 청담 수석 디렉터 소라입니다. 당신의 ${userTone} 퍼스널컬러에 완벽히 맞춘 9색 팔레트와 살롱 헤어 포뮬러를 준비했습니다.`
+            : `Welcome to Cheongdam Atelier. I am Director Sora. Your bespoke ${userTone} nine-pan palette, makeup blueprint, and salon hair formula are ready.`;
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = isKo ? 'ko-KR' : 'en-US';
+          utter.rate = 0.98;
+          utter.onend = () => setIsSpeaking(false);
+          utter.onerror = () => setIsSpeaking(false);
+          setIsSpeaking(true);
+          window.speechSynthesis.speak(utter);
+        }
+      };
+      setIsSpeaking(true);
+      audio.play().catch(() => setIsSpeaking(false));
+    } catch {
+      setIsSpeaking(false);
+    }
   };
 
   const fetchReport = async () => {
@@ -382,10 +410,10 @@ export default function BeautyDeepDiveReport({ lang = "en" }) {
             type="button"
             onClick={handlePlayGreeting}
             className="group relative shrink-0 focus:outline-none"
-            title="Click to hear Director Seo-Yul greeting"
+            title="Click to hear Director Sora greeting"
           >
             <div className={`w-28 h-28 sm:w-36 sm:h-36 rounded-t-full rounded-b-2xl overflow-hidden border-2 shadow-xl transition-transform group-hover:scale-[1.03] ${isIvory ? 'border-[#2E6F64]' : 'border-pink-400/50'}`}>
-              <img src="/images/report/persona-cheongdam.jpg" alt="Cheongdam Director Seo-Yul" className="w-full h-full object-cover" />
+              <img src="/images/report/persona-cheongdam.jpg" alt="Cheongdam Director Sora" className="w-full h-full object-cover" />
             </div>
             <span className="absolute -bottom-2 -right-2 w-9 h-9 rounded-full bg-[#9D174D] text-white border-2 border-[#FBF8F3] flex items-center justify-center shadow-lg">
               {isSpeaking ? <VolumeX size={15} /> : <Volume2 size={15} />}
@@ -685,7 +713,7 @@ export default function BeautyDeepDiveReport({ lang = "en" }) {
               type="text"
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Ask Director Seo-Yul (e.g. Best blush shade for me?)..."
+              placeholder="Ask Director Sora (e.g. Best blush shade for me?)..."
               className={`flex-1 border rounded-xl px-4 py-3 text-sm focus:outline-none ${isIvory ? 'bg-[#FBF8F3] border-[#DFD0CA] text-[#1E1A1D] focus:border-[#9D174D]' : 'bg-zinc-900 border-zinc-700 text-white focus:border-pink-500'}`}
             />
             <button type="submit" className={`px-5 py-3 font-bold rounded-xl flex items-center gap-2 text-sm transition-colors ${isIvory ? 'bg-[#9D174D] hover:bg-[#831843] text-white' : 'bg-pink-600 hover:bg-pink-500 text-white'}`}>

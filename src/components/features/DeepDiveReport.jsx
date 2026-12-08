@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
@@ -64,8 +64,8 @@ const PERSONA_VISUALS = {
   },
   cheongdam: {
     sealHanja: '玄機',
-    nameEn: 'Director Seo-Yul of Cheongdam',
-    nameKo: '청담 수석 운명 디렉터 서율',
+    nameEn: 'Director Sora of Cheongdam',
+    nameKo: '청담 수석 운명 디렉터 소라',
     roleEn: 'Cheongdam Jade Salon Edition • Celadon & Norigae Trim',
     roleKo: '청담 하이엔드 현기서 • 비취 옥색 장정',
     portrait: '/images/report/persona-cheongdam.jpg',
@@ -279,6 +279,7 @@ export default function DeepDiveReport({ lang = "en" }) {
   const [paperTheme, setPaperTheme] = useState('hanji');
   const [largeText, setLargeText] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const audioRef = useRef(null);
   const [isSavingAmulet, setIsSavingAmulet] = useState(false);
   const [selectedDaewoonIdx, setSelectedDaewoonIdx] = useState(1);
   const [completedDays, setCompletedDays] = useState([]);
@@ -310,6 +311,10 @@ export default function DeepDiveReport({ lang = "en" }) {
       if (Array.isArray(savedChecks)) setCompletedDays(savedChecks);
     } catch (e) {}
     return () => {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+      }
       if (typeof window !== 'undefined' && window.speechSynthesis) {
         window.speechSynthesis.cancel();
       }
@@ -327,23 +332,47 @@ export default function DeepDiveReport({ lang = "en" }) {
   };
 
   const handlePlayGreeting = () => {
-    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+    if (typeof window === 'undefined') return;
     if (isSpeaking) {
-      window.speechSynthesis.cancel();
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
       setIsSpeaking(false);
       return;
     }
-    const pVisual = PERSONA_VISUALS[persona] || PERSONA_VISUALS.royal;
-    const text = isKo ? pVisual.greetingKo : pVisual.greetingEn;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = isKo ? 'ko-KR' : 'en-US';
-    utter.rate = persona === 'royal' ? 0.92 : persona === 'cheongdam' ? 0.98 : 1.06;
-    utter.pitch = persona === 'royal' ? 0.88 : persona === 'genz' ? 1.08 : 1.0;
-    utter.onend = () => setIsSpeaking(false);
-    utter.onerror = () => setIsSpeaking(false);
-    setIsSpeaking(true);
-    window.speechSynthesis.speak(utter);
+
+    const personaKey = ['royal', 'cheongdam', 'genz'].includes(persona) ? persona : 'royal';
+    const src = `/audio/saju-${personaKey}-${isKo ? 'ko' : 'en'}.wav`;
+    try {
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+      const audio = new Audio(src);
+      audioRef.current = audio;
+      audio.onended = () => setIsSpeaking(false);
+      audio.onerror = () => {
+        setIsSpeaking(false);
+        if (window.speechSynthesis) {
+          const pVisual = PERSONA_VISUALS[persona] || PERSONA_VISUALS.royal;
+          const text = isKo ? pVisual.greetingKo : pVisual.greetingEn;
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = isKo ? 'ko-KR' : 'en-US';
+          utter.rate = persona === 'royal' ? 0.92 : persona === 'cheongdam' ? 0.98 : 1.06;
+          utter.pitch = persona === 'royal' ? 0.88 : persona === 'genz' ? 1.08 : 1.0;
+          utter.onend = () => setIsSpeaking(false);
+          utter.onerror = () => setIsSpeaking(false);
+          setIsSpeaking(true);
+          window.speechSynthesis.speak(utter);
+        }
+      };
+      setIsSpeaking(true);
+      audio.play().catch(() => setIsSpeaking(false));
+    } catch {
+      setIsSpeaking(false);
+    }
   };
 
   const fetchReport = async (overridePersona) => {
