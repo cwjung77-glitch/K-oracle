@@ -344,7 +344,7 @@ export default function DeepDiveReport({ lang = "en" }) {
     }
 
     const personaKey = ['royal', 'cheongdam', 'genz'].includes(persona) ? persona : 'royal';
-    const src = `/audio/saju-${personaKey}-${isKo ? 'ko' : 'en'}.wav`;
+    const src = `/audio/saju-${personaKey}-${isKo ? 'ko' : 'en'}.wav?v=2`;
     try {
       if (audioRef.current) {
         audioRef.current.pause();

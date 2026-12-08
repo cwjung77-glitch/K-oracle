@@ -121,7 +121,7 @@ export default function BeautyDeepDiveReport({ lang = "en" }) {
       return;
     }
 
-    const src = isKo ? '/audio/beauty-sora-ko.wav' : '/audio/beauty-sora-en.wav';
+    const src = isKo ? '/audio/beauty-sora-ko.wav?v=2' : '/audio/beauty-sora-en.wav?v=2';
     try {
       if (audioRef.current) {
         audioRef.current.pause();
