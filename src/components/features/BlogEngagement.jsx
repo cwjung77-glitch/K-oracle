@@ -2,21 +2,22 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { Share2, Sparkles, Heart, ArrowRight } from 'lucide-react';
+import { Share2, Sparkles, Heart, ArrowRight, Check } from 'lucide-react';
 import { idolsDB } from '@/data/idols';
 
-function getHash(str) {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    hash = str.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  return Math.abs(hash);
-}
+const REACTION_OPTIONS = [
+  { key: 'heart', emoji: '❤️', label: 'Love', activeRing: 'bg-red-500/20 border-red-500 border-2', hoverRing: 'group-hover:border-red-500', textColor: 'text-red-400' },
+  { key: 'fire', emoji: '🔥', label: 'Accurate', activeRing: 'bg-orange-500/20 border-orange-500 border-2', hoverRing: 'group-hover:border-orange-500', textColor: 'text-orange-400' },
+  { key: 'sparkle', emoji: '✨', label: 'Inspiring', activeRing: 'bg-yellow-500/20 border-yellow-500 border-2', hoverRing: 'group-hover:border-yellow-500', textColor: 'text-yellow-400' },
+  { key: 'shock', emoji: '😲', label: 'Mind-blown', activeRing: 'bg-blue-500/20 border-blue-500 border-2', hoverRing: 'group-hover:border-blue-500', textColor: 'text-blue-400' },
+];
 
 export default function BlogEngagement({ title, slug }) {
   const router = useRouter();
   const [reactions, setReactions] = useState({ heart: 0, fire: 0, sparkle: 0, shock: 0 });
   const [userReaction, setUserReaction] = useState(null);
+  const [isReacting, setIsReacting] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [quickName, setQuickName] = useState('');
   const [quickDob, setQuickDob] = useState('');
 
@@ -37,48 +38,105 @@ export default function BlogEngagement({ title, slug }) {
   }, [slug, title]);
 
   useEffect(() => {
-    const hash = getHash(slug || 'default');
-    const baseReactions = {
-      heart: 120 + (hash % 50),
-      fire: 80 + ((hash * 2) % 30),
-      sparkle: 90 + ((hash * 3) % 40),
-      shock: 20 + ((hash * 4) % 15),
-    };
-
-    const savedReaction = localStorage.getItem(`reaction_${slug}`);
-    if (savedReaction) {
-      setUserReaction(savedReaction);
-      baseReactions[savedReaction] += 1;
-    }
-    setReactions(baseReactions);
+    let cancelled = false;
+    const savedReaction = localStorage.getItem(`reaction_real_${slug}`);
+    if (savedReaction) setUserReaction(savedReaction);
 
     const savedName = localStorage.getItem('userName');
     const savedDob = localStorage.getItem('userDob');
     if (savedName) setQuickName(savedName);
     if (savedDob) setQuickDob(savedDob);
+
+    if (slug) {
+      fetch(`/api/reactions?slug=${encodeURIComponent(slug)}`)
+        .then((res) => res.json())
+        .then((data) => {
+          if (!cancelled && data?.success && data?.counts) {
+            setReactions(data.counts);
+          }
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      cancelled = true;
+    };
   }, [slug]);
 
-  const handleReact = (type) => {
-    if (userReaction) return;
-    setReactions((prev) => ({ ...prev, [type]: prev[type] + 1 }));
-    setUserReaction(type);
-    localStorage.setItem(`reaction_${slug}`, type);
+  const handleReact = async (type) => {
+    if (isReacting || !slug) return;
+    setIsReacting(true);
+
+    const previousType = userReaction;
+    const nextType = previousType === type ? null : type;
+
+    // Optimistic UI update
+    setUserReaction(nextType);
+    setReactions((prev) => {
+      const updated = { ...prev };
+      if (previousType) updated[previousType] = Math.max(0, (updated[previousType] || 0) - 1);
+      if (nextType) updated[nextType] = (updated[nextType] || 0) + 1;
+      return updated;
+    });
+
+    try {
+      if (nextType) {
+        localStorage.setItem(`reaction_real_${slug}`, nextType);
+      } else {
+        localStorage.removeItem(`reaction_real_${slug}`);
+      }
+
+      const res = await fetch('/api/reactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug, type: nextType, previousType }),
+      });
+      const data = await res.json();
+      if (data?.success && data?.counts) {
+        setReactions(data.counts);
+      }
+    } catch (err) {
+      console.error('Reaction sync error:', err);
+    } finally {
+      setIsReacting(false);
+    }
   };
 
   const handleShare = async (platform) => {
     const url = typeof window !== 'undefined' ? window.location.href : '';
-    const shareText = `Check out this cosmic Saju & K-Beauty analysis: ${title}`;
+    const isBeauty = (slug || '').includes('personal-color') || (slug || '').includes('beauty');
+    const idolTag = (matchedIdol?.name?.split(' (')[0] || '').replace(/[^a-zA-Z0-9]/g, '');
+    const hashtags = ['KOracle', 'KPOP', isBeauty ? 'KBeauty' : 'KoreanSaju', idolTag].filter(Boolean).join(',');
+    const shareText = `${title} ✨`;
 
     if (platform === 'twitter') {
-      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}`, '_blank');
+      window.open(
+        `https://x.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(url)}&hashtags=${encodeURIComponent(hashtags)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
     } else if (platform === 'facebook') {
-      window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`, '_blank');
+      window.open(
+        `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
     } else if (platform === 'native') {
-      if (navigator.share) {
-        navigator.share({ title, text: shareText, url });
-      } else {
-        navigator.clipboard.writeText(url);
-        alert('Link copied to clipboard!');
+      if (typeof navigator !== 'undefined' && navigator.share) {
+        try {
+          await navigator.share({ title, text: shareText, url });
+          return;
+        } catch {
+          // User canceled share sheet
+          return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2200);
+      } catch {
+        alert('Link copied!');
       }
     }
   };
@@ -96,9 +154,11 @@ export default function BlogEngagement({ title, slug }) {
     router.push(`/?tab=saju&partnerName=${encodeURIComponent(matchedIdol.name)}&userDob=${encodeURIComponent(quickDob)}`);
   };
 
+  const totalReactions = (reactions.heart || 0) + (reactions.fire || 0) + (reactions.sparkle || 0) + (reactions.shock || 0);
+
   return (
     <div className="py-10 mt-10 border-t border-zinc-800 space-y-10">
-      {/* NEW FEATURE: 3-Second Inline Idol Compatibility Funnel Widget */}
+      {/* 3-Second Inline Idol Compatibility Funnel Widget */}
       <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-violet-950/50 via-zinc-900 to-fuchsia-950/40 border border-violet-500/40 shadow-[0_0_40px_rgba(139,92,246,0.15)]">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
           <div>
@@ -139,43 +199,82 @@ export default function BlogEngagement({ title, slug }) {
       </div>
 
       <div className="flex flex-col md:flex-row justify-between items-center gap-8">
-        {/* Emoji Reactions */}
+        {/* Real Server-Backed Emoji Reactions with Zero-Hide UX */}
         <div className="flex flex-col items-center md:items-start gap-3">
-          <span className="text-zinc-400 font-bold text-sm uppercase tracking-wider">React to this analysis</span>
+          <div className="flex items-center gap-2.5">
+            <span className="text-zinc-400 font-bold text-sm uppercase tracking-wider">React to this analysis</span>
+            <span className="text-xs text-zinc-500">
+              {totalReactions > 0 ? `• ${totalReactions.toLocaleString()} reactions` : '• Be the first to react'}
+            </span>
+          </div>
           <div className="flex gap-4">
-            <button onClick={() => handleReact('heart')} className={`flex flex-col items-center gap-1 group transition-all ${userReaction === 'heart' ? 'scale-110' : userReaction ? 'opacity-50 grayscale' : 'hover:scale-110'}`}>
-              <div className={`w-12 h-12 rounded-full flex items-center justify-center text-2xl transition-all ${userReaction === 'heart' ? 'bg-red-500/20 border-red-500 border-2' : 'bg-zinc-900 border border-zinc-800 group-hover:border-red-500'}`}>❤️</div>
-              <span className={`text-xs font-mono ${userReaction === 'heart' ? 'text-red-400 font-bold' : 'text-zinc-500'}`}>{reactions.heart}</span>
-            </button>
-            <button onClick={() => handleReact('fire')} className={`flex flex-col items-center gap-1 group transition-all ${userReaction === 'fire' ? 'scale-110' : userReaction ? 'opacity-50 grayscale' : 'hover:scale-110'}`}>
-              <div className={`w-12 h-12 rounded-full flex items-center justify-center text-2xl transition-all ${userReaction === 'fire' ? 'bg-orange-500/20 border-orange-500 border-2' : 'bg-zinc-900 border border-zinc-800 group-hover:border-orange-500'}`}>🔥</div>
-              <span className={`text-xs font-mono ${userReaction === 'fire' ? 'text-orange-400 font-bold' : 'text-zinc-500'}`}>{reactions.fire}</span>
-            </button>
-            <button onClick={() => handleReact('sparkle')} className={`flex flex-col items-center gap-1 group transition-all ${userReaction === 'sparkle' ? 'scale-110' : userReaction ? 'opacity-50 grayscale' : 'hover:scale-110'}`}>
-              <div className={`w-12 h-12 rounded-full flex items-center justify-center text-2xl transition-all ${userReaction === 'sparkle' ? 'bg-yellow-500/20 border-yellow-500 border-2' : 'bg-zinc-900 border border-zinc-800 group-hover:border-yellow-500'}`}>✨</div>
-              <span className={`text-xs font-mono ${userReaction === 'sparkle' ? 'text-yellow-400 font-bold' : 'text-zinc-500'}`}>{reactions.sparkle}</span>
-            </button>
-            <button onClick={() => handleReact('shock')} className={`flex flex-col items-center gap-1 group transition-all ${userReaction === 'shock' ? 'scale-110' : userReaction ? 'opacity-50 grayscale' : 'hover:scale-110'}`}>
-              <div className={`w-12 h-12 rounded-full flex items-center justify-center text-2xl transition-all ${userReaction === 'shock' ? 'bg-blue-500/20 border-blue-500 border-2' : 'bg-zinc-900 border border-zinc-800 group-hover:border-blue-500'}`}>😲</div>
-              <span className={`text-xs font-mono ${userReaction === 'shock' ? 'text-blue-400 font-bold' : 'text-zinc-500'}`}>{reactions.shock}</span>
-            </button>
+            {REACTION_OPTIONS.map((opt) => {
+              const count = reactions[opt.key] || 0;
+              const isSelected = userReaction === opt.key;
+              return (
+                <button
+                  key={opt.key}
+                  type="button"
+                  disabled={isReacting}
+                  onClick={() => handleReact(opt.key)}
+                  aria-label={`React with ${opt.label}`}
+                  title={isSelected ? `Remove ${opt.label}` : opt.label}
+                  className={`flex flex-col items-center gap-1.5 group transition-all ${
+                    isSelected ? 'scale-110' : userReaction ? 'opacity-70 hover:opacity-100 hover:scale-105' : 'hover:scale-110'
+                  }`}
+                >
+                  <div
+                    className={`w-12 h-12 rounded-full flex items-center justify-center text-2xl transition-all ${
+                      isSelected ? opt.activeRing : `bg-zinc-900 border border-zinc-800 ${opt.hoverRing}`
+                    }`}
+                  >
+                    {opt.emoji}
+                  </div>
+                  {count > 0 ? (
+                    <span className={`text-xs font-mono ${isSelected ? `${opt.textColor} font-bold` : 'text-zinc-400'}`}>
+                      {count.toLocaleString()}
+                    </span>
+                  ) : (
+                    <span className="text-[10px] text-zinc-600 group-hover:text-zinc-400 transition-colors">
+                      {opt.label}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
-        {/* Share Buttons */}
+        {/* Enhanced Share Buttons (X with hashtags, Facebook with label, Native/Copy toast) */}
         <div className="flex flex-col items-center md:items-end gap-3">
           <span className="text-zinc-400 font-bold text-sm uppercase tracking-wider">Share with fandom</span>
-          <div className="flex gap-3">
-            <button onClick={() => handleShare('twitter')} className="px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:bg-[#1DA1F2] hover:text-white transition-colors font-bold text-sm flex items-center gap-2">
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z" /></svg>
-              X / Twitter
+          <div className="flex flex-wrap justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => handleShare('twitter')}
+              aria-label="Share on X / Twitter"
+              className="px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:bg-black hover:border-zinc-500 text-zinc-200 hover:text-white transition-colors font-bold text-sm flex items-center gap-2"
+            >
+              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" /></svg>
+              Post on X
             </button>
-            <button onClick={() => handleShare('facebook')} className="px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:bg-[#1877F2] hover:text-white transition-colors font-bold text-sm flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleShare('facebook')}
+              aria-label="Share on Facebook"
+              className="px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:bg-[#1877F2] hover:border-[#1877F2] text-zinc-200 hover:text-white transition-colors font-bold text-sm flex items-center gap-2"
+            >
               <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" /></svg>
+              Facebook
             </button>
-            <button onClick={() => handleShare('native')} className="px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:bg-zinc-700 transition-colors font-bold text-sm flex items-center gap-2">
-              <Share2 className="w-4 h-4" />
-              Share
+            <button
+              type="button"
+              onClick={() => handleShare('native')}
+              aria-label="Copy link or share"
+              className="px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-800 hover:bg-zinc-700 text-zinc-200 hover:text-white transition-colors font-bold text-sm flex items-center gap-2"
+            >
+              {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
+              {copied ? 'Copied!' : 'Share'}
             </button>
           </div>
         </div>

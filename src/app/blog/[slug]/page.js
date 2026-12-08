@@ -101,6 +101,12 @@ export async function generateMetadata({ params }) {
     const { alternatesLanguages } = getLanguageContext(slug);
     const hasAlternates = Object.keys(alternatesLanguages).length > 0;
 
+    const isBeautyPost =
+      slug.includes('personal-color') ||
+      slug.includes('beauty') ||
+      (Array.isArray(data.tags) && data.tags.some((t) => String(t).toLowerCase().includes('color') || String(t).toLowerCase().includes('beauty')));
+    const ogImageUrl = `${BASE_URL}/api/og?title=${encodeURIComponent(data.title || 'K-Oracle Analysis')}&type=${isBeautyPost ? 'beauty' : 'saju'}`;
+
     return {
       title: data.title + ' | K-Oracle Blog',
       description: data.excerpt,
@@ -113,7 +119,22 @@ export async function generateMetadata({ params }) {
         title: data.title,
         description: data.excerpt,
         url: `${BASE_URL}/blog/${slug}`,
+        siteName: 'K-Oracle',
         type: 'article',
+        images: [
+          {
+            url: ogImageUrl,
+            width: 1200,
+            height: 630,
+            alt: data.title,
+          },
+        ],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: data.title,
+        description: data.excerpt,
+        images: [ogImageUrl],
       },
     };
   } catch (e) {
