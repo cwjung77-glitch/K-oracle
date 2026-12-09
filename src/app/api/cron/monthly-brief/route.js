@@ -44,19 +44,26 @@ Return ONLY valid JSON with these exact keys (no markdown fences):
   "vipOffer": "1-2 inviting sentences highlighting the 2027 Daewoon VIP ($11.99) and Cheongdam Beauty VIP ($9.99)"
 }`;
 
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.7, responseMimeType: 'application/json' },
-        }),
+    const models = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-2.5-flash'];
+    let data = null;
+    for (const model of models) {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.7, responseMimeType: 'application/json' },
+          }),
+        }
+      );
+      if (res.ok) {
+        data = await res.json();
+        break;
       }
-    );
-    if (!res.ok) return fallback;
-    const data = await res.json();
+    }
+    if (!data) return fallback;
     const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
     const parsed = JSON.parse(raw);
     return {

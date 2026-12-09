@@ -170,7 +170,7 @@ Language: ${targetLanguage}.`;
       },
     };
 
-    const fallbackModels = ['gemini-2.5-flash', 'gemini-flash-latest', 'gemini-flash-lite-latest'];
+    const fallbackModels = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-2.5-flash'];
     let lastError = null;
     let data = null;
     let response = null;
