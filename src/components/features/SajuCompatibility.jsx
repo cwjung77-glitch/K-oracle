@@ -5,6 +5,7 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { Heart, Sparkles, RefreshCw, Star, Download, Share2, Trophy, Target, Search, Lock, BookmarkPlus, Trash2, Compass, Image as ImageIcon } from 'lucide-react';
 import { toPng } from 'html-to-image';
 import HolographicTalismanCard from '../ui/HolographicTalismanCard';
+import { trackEvent } from '../../utils/analytics';
 
 function extractElementFromStem(stemStr = '') {
   if (stemStr.includes('Wood')) return 'Wood';
@@ -345,6 +346,12 @@ export default function SajuCompatibility({ onUnlockPremium }) {
       alert("Please select an idol.");
       return;
     }
+    trackEvent('free_saju_start', {
+      match_type: matchType,
+      partner: matchType === 'idol' ? selectedIdol?.name : 'custom',
+      persona,
+      focus_topic: focusTopic,
+    });
     if (matchType === 'custom' && (!customDob || !customName)) {
       alert("Please enter their name and birth date.");
       return;

@@ -4,6 +4,50 @@ import { idolsDB } from '@/data/idols';
 import { parseIdolName } from '@/utils/slugify';
 import { getSajuFromDate } from '@/utils/zodiac';
 import BlogEngagement from '@/components/features/BlogEngagement';
+import IdolQuickMatchWidget from '@/components/features/IdolQuickMatchWidget';
+
+const ELEMENT_PROFILES = {
+  Wood: {
+    archetype: 'The Visionary Pioneer (목 · 성장과 창조의 별)',
+    colorClass: 'text-emerald-400 border-emerald-500/30 bg-emerald-950/20',
+    personality: 'Driven by growth, authenticity, and quiet resilience. Wood Day Masters constantly evolve their artistry and inspire deep loyalty from everyone around them.',
+    stageAura: 'Fresh, organic, effortlessly magnetic — they radiate upward vitality and look most iconic in clean tailoring, soft greens, and warm coral-peach lighting.',
+    loveStyle: 'Thoughtful, protective, and deeply devoted once trust is earned. They fall for partners who share big dreams and encourage their creative freedom.',
+    bestMatch: 'Water (nourishes Wood) & Fire (sparks Wood creativity)',
+  },
+  Fire: {
+    archetype: 'The Radiant Spotlight (화 · 태양과 열정의 별)',
+    colorClass: 'text-rose-400 border-rose-500/30 bg-rose-950/20',
+    personality: 'Warm, expressive, and impossible to ignore. Fire Day Masters light up every room they walk into and lead with raw emotional honesty and fearless charisma.',
+    stageAura: 'Electric, camera-commanding, and luminous — built for center-stage moments, high-contrast glamour, and unforgettable facial expressions.',
+    loveStyle: 'Passionate, affectionate, and expressive. They adore romance that feels alive, playful, and emotionally transparent — zero cold games.',
+    bestMatch: 'Wood (fuels Fire) & Earth (grounds Fire brilliance)',
+  },
+  Earth: {
+    archetype: 'The Golden Anchor (토 · 신뢰와 포용의 별)',
+    colorClass: 'text-amber-400 border-amber-500/30 bg-amber-950/20',
+    personality: 'Grounded, quietly powerful, and deeply dependable. Earth Day Masters carry a rare calm gravity that stabilizes teams and draws long-term abundance.',
+    stageAura: 'Quiet luxury, sculpted elegance, and timeless composure — they shine brightest in rich neutrals, warm cashmere, champagne gold, and soft velvet.',
+    loveStyle: 'Loyal, patient, and action-oriented. Rather than empty words, they show love through steady consistency, thoughtful gestures, and emotional safety.',
+    bestMatch: 'Fire (warms Earth) & Metal (refines Earth potential)',
+  },
+  Metal: {
+    archetype: 'The Precision Icon (금 · 결단과 보석의 별)',
+    colorClass: 'text-sky-300 border-sky-400/30 bg-sky-950/20',
+    personality: 'Sharp, principled, and perfectionistic in their craft. Metal Day Masters refine every detail until it gleams like cut crystal, earning instant respect.',
+    stageAura: 'Sleek, editorial, and high-fashion chic — razor-sharp silhouettes, icy silver accents, and crisp choreography feel tailor-made for them.',
+    loveStyle: 'Selective at first, fiercely loyal forever. They respect intelligence, honesty, and clean boundaries — once they choose you, they never waver.',
+    bestMatch: 'Earth (forges Metal) & Water (polishes Metal brilliance)',
+  },
+  Water: {
+    archetype: 'The Fluid Genius (수 · 지혜와 매력의 별)',
+    colorClass: 'text-indigo-300 border-indigo-400/30 bg-indigo-950/20',
+    personality: 'Intuitive, adaptable, and endlessly intriguing. Water Day Masters read emotions effortlessly and switch concepts with chameleon-like artistry.',
+    stageAura: 'Mysterious, dreamy, and hypnotic — they effortlessly pull off ethereal concepts, midnight tones, and expressive, soulful performances.',
+    loveStyle: 'Deeply empathetic, romantic, and perceptive. They crave soulful late-night conversations and a partner who truly sees beneath their cool surface.',
+    bestMatch: 'Metal (generates Water) & Wood (channels Water flow)',
+  },
+};
 
 // 1. Generate Static Params (SSG) for 500+ idols
 export async function generateStaticParams() {
@@ -60,6 +104,19 @@ export default async function IdolProfilePage({ params }) {
 
   const { member, group } = parseIdolName(idolData.name);
   const saju = getSajuFromDate(idolData.dob);
+  const elemKey = saju?.day?.element || 'Fire';
+  const elemProfile = ELEMENT_PROFILES[elemKey] || ELEMENT_PROFILES.Fire;
+
+  // Same-group members (or trending fallback) to keep fans exploring 2-3+ profiles per session
+  const relatedIdols = idolsDB
+    .filter((i) => {
+      const parsed = parseIdolName(i.name);
+      if (parsed.slug === slug) return false;
+      if (group && group !== 'Solo/Unknown') return parsed.group === group;
+      return true;
+    })
+    .slice(0, 6)
+    .map((i) => ({ ...parseIdolName(i.name), dob: i.dob }));
 
   const BASE_URL = 'https://www.thekoracle.com';
   const profileUrl = `${BASE_URL}/idols/${slug}`;
@@ -215,7 +272,74 @@ export default async function IdolProfilePage({ params }) {
                 </div>
               </div>
             </div>
+
+            {/* Day Master Personality, Stage Aura & Love Style Interpretation */}
+            <div className={`mt-8 p-6 sm:p-8 rounded-3xl border ${elemProfile.colorClass}`}>
+              <div className="text-xs font-bold uppercase tracking-widest opacity-80 mb-1">
+                {member}&apos;s Core Day Master Archetype
+              </div>
+              <h4 className="text-xl sm:text-2xl font-black text-white mb-5">
+                {elemProfile.archetype}
+              </h4>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-sm">
+                <div className="bg-black/40 border border-white/10 rounded-2xl p-4">
+                  <div className="text-[11px] font-black uppercase tracking-wider text-yellow-400 mb-1.5">✨ Innate Personality</div>
+                  <p className="text-zinc-300 leading-relaxed">{elemProfile.personality}</p>
+                </div>
+                <div className="bg-black/40 border border-white/10 rounded-2xl p-4">
+                  <div className="text-[11px] font-black uppercase tracking-wider text-pink-400 mb-1.5">🎤 Stage &amp; Visual Aura</div>
+                  <p className="text-zinc-300 leading-relaxed">{elemProfile.stageAura}</p>
+                </div>
+                <div className="bg-black/40 border border-white/10 rounded-2xl p-4">
+                  <div className="text-[11px] font-black uppercase tracking-wider text-violet-400 mb-1.5">💘 Romantic Chemistry</div>
+                  <p className="text-zinc-300 leading-relaxed">{elemProfile.loveStyle}</p>
+                </div>
+              </div>
+              <div className="mt-4 pt-4 border-t border-white/10 text-xs text-zinc-400">
+                <strong className="text-zinc-200">Best Elemental Matches for {member}:</strong> {elemProfile.bestMatch}
+              </div>
+            </div>
           </div>
+        )}
+
+        {/* Instant 3-Second In-Page Compatibility Calculator (Drives Immediate Engagement) */}
+        {saju && (
+          <IdolQuickMatchWidget
+            member={member}
+            group={group}
+            idolDob={idolData.dob}
+            idolElement={elemKey}
+            idolDayHanja={saju.day.hanja}
+          />
+        )}
+
+        {/* Same-Group / Related Idols Internal Loop */}
+        {relatedIdols.length > 0 && (
+          <section className="mb-14">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-xl font-black text-white">
+                {hasGroup ? `More ${group} Saju Profiles` : 'Explore More K-Pop Saju Charts'}
+              </h3>
+              <Link href="/idols" className="text-xs font-bold text-yellow-400 hover:underline">
+                View All 500+ Idols &rarr;
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {relatedIdols.map((rel) => (
+                <Link
+                  key={rel.slug}
+                  href={`/idols/${rel.slug}`}
+                  className="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 hover:border-yellow-500/50 transition-all group"
+                >
+                  <div className="text-sm font-black text-white group-hover:text-yellow-400 transition-colors truncate">
+                    {rel.member}
+                  </div>
+                  <div className="text-xs text-zinc-500 truncate">{rel.group}</div>
+                  <div className="text-[11px] font-mono text-zinc-400 mt-2">{rel.dob}</div>
+                </Link>
+              ))}
+            </div>
+          </section>
         )}
 
         {/* Engagement */}

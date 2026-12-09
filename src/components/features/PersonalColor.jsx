@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Camera, Sparkles, CheckCircle2, ScanFace, Upload, Share2, Palette, AlertTriangle } from 'lucide-react';
 import { toPng } from 'html-to-image';
+import { trackEvent } from '../../utils/analytics';
 
 export default function PersonalColor({ onUnlockPremium }) {
   const [step, setStep] = useState(1);
@@ -175,6 +176,7 @@ export default function PersonalColor({ onUnlockPremium }) {
       const url = URL.createObjectURL(file);
       setImagePreview(url);
       setUploadedFile(file);
+      trackEvent('free_beauty_scan_upload', { file_type: file.type || 'image' });
     }
   };
 

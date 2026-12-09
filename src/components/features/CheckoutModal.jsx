@@ -1,11 +1,18 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Lock, ShieldCheck, Loader2, AlertCircle, CheckCircle2, Sparkles } from 'lucide-react';
+import { trackEvent } from '../../utils/analytics';
 
 export default function CheckoutModal({ isOpen, onClose, onSuccess, activeTab, selectedPlan }) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  useEffect(() => {
+    if (isOpen) {
+      trackEvent('checkout_open', { tab: activeTab, plan: selectedPlan });
+    }
+  }, [isOpen, activeTab, selectedPlan]);
 
   if (!isOpen) return null;
 
