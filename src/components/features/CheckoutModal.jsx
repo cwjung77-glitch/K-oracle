@@ -17,7 +17,7 @@ export default function CheckoutModal({ isOpen, onClose, onSuccess, activeTab, s
   let originalPrice = "$29.99";
   let deliverables = [
     "Full 2027 + 80-Year Daewoon Timeline (8 Cycles)",
-    "30+ Page Hanji Editorial VIP PDF & 7-Day Rituals",
+    "Hanji Editorial VIP PDF & 7-Day Rituals",
     "3D Holographic 2027 Amulet + 1:1 Master Q&A",
   ];
 

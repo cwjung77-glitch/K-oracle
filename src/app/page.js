@@ -443,7 +443,7 @@ export default function OracleLanding() {
                       </div>
                       <ul className="space-y-3 mb-8 text-sm text-zinc-200 flex-grow">
                         <li className="flex gap-2 items-start"><Zap size={16} className="text-zinc-300 flex-shrink-0 mt-0.5" /> Full 2027 + 10-Year Daewoon (8 Cycles)</li>
-                        <li className="flex gap-2 items-start font-semibold text-white"><Zap size={16} className="text-emerald-400 flex-shrink-0 mt-0.5" /> 30+ Pages Hanji VIP PDF &amp; 7-Day Rituals</li>
+                        <li className="flex gap-2 items-start font-semibold text-white"><Zap size={16} className="text-emerald-400 flex-shrink-0 mt-0.5" /> Hanji Scroll VIP PDF &amp; 7-Day Rituals</li>
                         <li className="flex gap-2 items-start font-semibold text-white"><Zap size={16} className="text-emerald-400 flex-shrink-0 mt-0.5" /> 50+ Masters Validation (0% Contradiction)</li>
                         <li className="flex gap-2 items-start"><Zap size={16} className="text-zinc-300 flex-shrink-0 mt-0.5" /> Deep Love, Wealth &amp; Karma Matrix</li>
                         <li className="flex gap-2 items-start"><Zap size={16} className="text-zinc-300 flex-shrink-0 mt-0.5" /> K-Beauty Luck Rx + 1:1 Master Q&amp;A</li>
