@@ -74,7 +74,7 @@ export default function SajuCompatibility({ onUnlockPremium }) {
   const [useTrueSolarTime, setUseTrueSolarTime] = useState(true);
   const [useYajasi, setUseYajasi] = useState(true);
   const [persona, setPersona] = useState('royal');
-  const [focusTopic, setFocusTopic] = useState('turning_point');
+  const [focusTopic, setFocusTopic] = useState('chem_romance');
   const [savedProfiles, setSavedProfiles] = useState([]);
 
   const [matchType, setMatchType] = useState('idol');
@@ -98,7 +98,9 @@ export default function SajuCompatibility({ onUnlockPremium }) {
       setUseTrueSolarTime(localStorage.getItem('useTrueSolarTime') !== 'false');
       setUseYajasi(localStorage.getItem('useYajasi') !== 'false');
       setPersona(localStorage.getItem('oraclePersona') || 'royal');
-      setFocusTopic(localStorage.getItem('oracleFocusTopic') || 'turning_point');
+      const savedFocus = localStorage.getItem('oracleFocusTopic');
+      const validChemTopics = ['chem_romance', 'chem_soulmate', 'chem_tension', 'chem_timing'];
+      setFocusTopic(validChemTopics.includes(savedFocus) ? savedFocus : 'chem_romance');
 
       try {
         const stored = JSON.parse(localStorage.getItem('kOracleProfiles') || '[]');
@@ -612,20 +614,20 @@ export default function SajuCompatibility({ onUnlockPremium }) {
               </div>
             </div>
 
-            {/* NEW BENCHMARKED BAR (ShMjK-Emhc8): Bounded Fixed-Choice Focus Selector (No Risky Open Free-Text) */}
+            {/* Chemistry-Specific Fixed-Choice Focus Selector (Tailors VIP AI Chemistry Report) */}
             <div className="bg-black/45 border border-white/10 rounded-2xl p-4 sm:p-5 text-left space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">
-                  Primary Reading Focus (핵심 고민 선택 · 고정형 안전 선택지)
+                  Chemistry Reading Focus (궁합 핵심 분석 포커스 · 선택 시 VIP 결과지 맞춤 반영)
                 </div>
-                <span className="text-[10px] font-mono text-emerald-400/90">Tailored safely to your chart</span>
+                <span className="text-[10px] font-mono text-emerald-400/90">Optional • Tailors your VIP report</span>
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                 {[
-                  { id: 'turning_point', icon: '🌅', label: '2026-27 Turning Point', sub: '인생 전환점 · 대운' },
-                  { id: 'love_reunion', icon: '💘', label: 'Love & Peach Blossom', sub: '연애 · 재회 · 도화' },
-                  { id: 'wealth_career', icon: '💰', label: 'Wealth & Career Pivot', sub: '재물운 · 이직 · 사업' },
-                  { id: 'self_glow', icon: '✨', label: 'Energy & Aura Reset', sub: '나만의 강점 · 개운' },
+                  { id: 'chem_romance', icon: '💘', label: 'Romantic Chemistry', sub: '로맨틱 케미 · 애정 시너지' },
+                  { id: 'chem_soulmate', icon: '✨', label: 'Past-Life Soulmate', sub: '전생 인연 · 귀인 소울메이트' },
+                  { id: 'chem_tension', icon: '🔥', label: 'Attraction & Tension', sub: '끌림과 밀당 · 갈등 해소법' },
+                  { id: 'chem_timing', icon: '📅', label: '2026-27 Peak Timing', sub: '2026~27 핵심 인연 타이밍' },
                 ].map((chip) => (
                   <button
                     key={chip.id}

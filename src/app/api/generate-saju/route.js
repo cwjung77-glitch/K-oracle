@@ -18,6 +18,10 @@ const FOCUS_TOPIC_MAP = {
   love_reunion: 'Love, Peach Blossom Attraction & Karmic Relationship Timing (연애 · 재회 · 도화살)',
   wealth_career: 'Wealth Expansion, Career Pivot & Financial Breakthrough (재물운 · 이직 · 사업 돌파)',
   self_glow: 'Inner Balance, K-Pop Idol Synergy & Personal Energy Renewal (나만의 강점 · 에너지 리셋)',
+  chem_romance: 'Romantic Chemistry, Affection Style & Heart-Fluttering Synergy (로맨틱 케미 · 애정 표현 · 연애 시너지 — focus deeply on how the two Day Masters express love, romantic spark, and emotional warmth together)',
+  chem_soulmate: 'Past-Life Karmic Bond, Nobleman (귀인) Connection & Soulmate Resonance (전생 인연 · 소울메이트 · 귀인 합 — focus deeply on heavenly/earthly combinations, karmic destiny ties, and why these two souls recognize each other)',
+  chem_tension: 'Magnetic Attraction, Push-Pull Tension & Conflict Resolution (끌림과 밀당 · 갈등 포인트와 해결법 — focus deeply on elemental clashes vs magnetic polarity, hidden triggers, and practical harmony advice)',
+  chem_timing: '2026-2027 Peak Chemistry Months & Relationship Turning Points (2026-27 인연 타이밍 · 에너지 교차 월별 흐름 — focus deeply on the exact peak months in 2026-2027 when both charts align most strongly)',
 };
 
 export async function POST(req) {

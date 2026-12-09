@@ -97,6 +97,10 @@ const FOCUS_LABELS = {
   love_reunion: { en: 'Love, Peach Blossom Attraction & Relationship Timing', ko: '연애 · 재회 · 도화살 인연 타이밍' },
   wealth_career: { en: 'Wealth Expansion, Career Pivot & Breakthrough', ko: '재물운 · 이직 · 사업 돌파구' },
   self_glow: { en: 'Inner Balance, Idol Synergy & Personal Energy Reset', ko: '나만의 강점 · 에너지 리셋' },
+  chem_romance: { en: 'Romantic Chemistry & Affection Synergy', ko: '로맨틱 케미 · 애정 시너지 집중 분석' },
+  chem_soulmate: { en: 'Past-Life Bond & Soulmate Resonance', ko: '전생 인연 · 소울메이트 귀인 합 집중 분석' },
+  chem_tension: { en: 'Magnetic Pull, Tension & Harmony Guide', ko: '끌림과 밀당 · 갈등 해소법 집중 분석' },
+  chem_timing: { en: '2026–2027 Peak Destiny Timing Together', ko: '2026~2027 두 사람의 핵심 인연 타이밍' },
 };
 
 const ELEMENT_BEAUTY_PRESCRIPTION = {
