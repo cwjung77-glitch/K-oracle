@@ -28,6 +28,8 @@ export default function OracleLanding() {
   const [recentHistory, setRecentHistory] = useState([]);
   const [resetKey, setResetKey] = useState(0);
   const [selectedHeroPersona, setSelectedHeroPersona] = useState('royal');
+  const [subStatus, setSubStatus] = useState('idle'); // idle | loading | success | already | error
+  const [subMessage, setSubMessage] = useState('');
 
   useEffect(() => {
     try {
@@ -528,28 +530,46 @@ export default function OracleLanding() {
         </section>
       )}
 
-      {/* Retention: Monthly Cosmic Circle Newsletter */}
+      {/* Retention: Monthly Seoul Oracle Brief Newsletter */}
       <section className="py-20 px-6 relative z-10 max-w-4xl mx-auto text-center border-t border-white/5">
         <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-b from-zinc-900/80 to-black border border-violet-500/20 backdrop-blur-xl shadow-[0_0_50px_rgba(139,92,246,0.1)]">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-violet-500/10 text-violet-300 text-xs font-bold border border-violet-500/20 mb-4 tracking-widest uppercase">
-            <Sparkles size={14} /> VIP Cosmic Circle
+            <Sparkles size={14} /> The K-Oracle Seoul Brief
           </div>
           <h2 className="text-3xl sm:text-4xl font-black mb-3 text-white">Never Miss Your Cosmic Shifts</h2>
           <p className="text-zinc-400 max-w-xl mx-auto mb-8 text-sm sm:text-base leading-relaxed">
-            Get personalized monthly Daewoon energy alerts, new K-Pop idol compatibility drops, and exclusive Cheongdam K-Beauty deals delivered directly to your inbox.
+            Sent once a month on the 1st: Seoul Five-Element energy shifts, trending K-Pop idol compatibility drops, and Cheongdam K-Beauty picks.
           </p>
           <form
-            onSubmit={(e) => {
+            onSubmit={async (e) => {
               e.preventDefault();
-              const email = e.target.elements.email.value;
-              if (email) {
-                try {
-                  const subscribers = JSON.parse(localStorage.getItem('kOracleSubscribers') || '[]');
-                  subscribers.push({ email, date: new Date().toISOString() });
-                  localStorage.setItem('kOracleSubscribers', JSON.stringify(subscribers));
-                } catch (err) {}
-                alert(lang === 'ko' ? '코스믹 서클 등록이 완료되었습니다! 다음 달 대운 알림을 보내드립니다.' : 'Welcome to the Cosmic Circle! You will receive your monthly energy briefing.');
+              const email = e.target.elements.email.value?.trim();
+              if (!email) return;
+              setSubStatus('loading');
+              setSubMessage('');
+              try {
+                const res = await fetch('/api/subscribe', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ email, lang, source: 'home_seoul_brief' }),
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                  setSubStatus('error');
+                  setSubMessage(data.error || (lang === 'ko' ? '올바른 이메일 주소를 입력해 주세요.' : 'Please enter a valid email address.'));
+                  return;
+                }
+                if (data.alreadySubscribed) {
+                  setSubStatus('already');
+                  setSubMessage(lang === 'ko' ? '이미 Seoul Brief 구독자입니다! 매월 1일 서울 오행 브리핑으로 찾아뵙겠습니다.' : 'You are already on the Seoul Brief list — look for us on the 1st of next month!');
+                } else {
+                  setSubStatus('success');
+                  setSubMessage(lang === 'ko' ? '구독이 완료되었습니다! 매월 1일, 서울 오행 브리핑과 아이돌 궁합 스포트라이트를 보내드립니다.' : 'You are in! Your next K-Oracle Seoul Brief arrives on the 1st of the month.');
+                }
                 e.target.reset();
+              } catch {
+                setSubStatus('error');
+                setSubMessage(lang === 'ko' ? '일시적인 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.' : 'Temporary connection error. Please try again in a moment.');
               }
             }}
             className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
@@ -558,17 +578,28 @@ export default function OracleLanding() {
               type="email"
               name="email"
               required
+              disabled={subStatus === 'loading'}
               placeholder="Enter your email address..."
-              className="flex-grow px-5 py-3.5 rounded-xl bg-zinc-800/80 border border-zinc-700 text-white placeholder-zinc-500 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400"
+              className="flex-grow px-5 py-3.5 rounded-xl bg-zinc-800/80 border border-zinc-700 text-white placeholder-zinc-500 text-sm focus:outline-none focus:ring-2 focus:ring-violet-400 disabled:opacity-50"
             />
             <button
               type="submit"
-              className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-bold text-sm tracking-wide transition-all shadow-lg shrink-0"
+              disabled={subStatus === 'loading'}
+              className="px-6 py-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-bold text-sm tracking-wide transition-all shadow-lg shrink-0 disabled:opacity-60"
             >
-              Join Free
+              {subStatus === 'loading' ? (lang === 'ko' ? '등록 중...' : 'Joining...') : 'Join Free'}
             </button>
           </form>
-          <p className="text-zinc-600 text-xs mt-4">Zero spam. Only authentic astrological alignments &amp; VIP perks.</p>
+          {subMessage && (
+            <div className={`mt-4 max-w-md mx-auto px-4 py-2.5 rounded-xl text-xs font-semibold border ${
+              subStatus === 'error'
+                ? 'bg-red-950/50 border-red-500/30 text-red-300'
+                : 'bg-emerald-950/50 border-emerald-500/30 text-emerald-300'
+            }`}>
+              {subMessage}
+            </div>
+          )}
+          <p className="text-zinc-600 text-xs mt-4">1 email per month (1st of every month). Zero spam • 1-click unsubscribe anytime.</p>
         </div>
       </section>
 
