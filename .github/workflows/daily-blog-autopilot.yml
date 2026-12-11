@@ -1,0 +1,49 @@
+name: Daily K-Oracle Blog Autopilot (48 Posts / 12 Langs)
+
+on:
+  schedule:
+    # Runs every day at 00:00 UTC (09:00 AM KST)
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-daily-blog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Daily 48-Post Multilingual Autopilot
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/daily-blog-autopilot.mjs
+
+      - name: Commit & Push to main (Triggers Vercel Auto-Deploy)
+        run: |
+          git config user.name "K-Oracle AI Autopilot"
+          git config user.email "brief@thekoracle.com"
+          git add src/content/blog public/social-cards
+          if git diff --cached --quiet; then
+            echo "No new posts to commit."
+            exit 0
+          fi
+          TODAY=$(TZ="Asia/Seoul" date +"%m/%d")
+          TOTAL=$(ls -1 src/content/blog/*.md | wc -l | tr -d ' ')
+          git commit -m "feat(autopilot): publish ${TODAY} daily posts (48 posts, total ${TOTAL})"
+          git push origin main
