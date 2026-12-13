@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-13",
+  "generatedCount": 48,
+  "totalPosts": 4120,
+  "addedCards": 4,
+  "idols": [
+    {
+      "type": "SAJU",
+      "idol": "NCT 127 Taeyong",
+      "baseSlug": "nct-127-taeyong-saju-analysis"
+    },
+    {
+      "type": "SAJU",
+      "idol": "NCT 127 Doyoung",
+      "baseSlug": "nct-127-doyoung-saju-analysis"
+    },
+    {
+      "type": "BEAUTY",
+      "idol": "NCT 127 Mark",
+      "baseSlug": "nct-127-mark-personal-color-analysis"
+    },
+    {
+      "type": "BEAUTY",
+      "idol": "NCT 127 Haechan",
+      "baseSlug": "nct-127-haechan-personal-color-analysis"
+    }
+  ],
+  "status": "success",
+  "ranAt": "2026-12-13T07:56:46.073Z"
+}

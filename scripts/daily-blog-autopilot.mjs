@@ -301,6 +301,7 @@ async function main() {
 
   const MODELS = ['gemini-flash-latest', 'gemini-3.8-flash', 'gemini-2.5-flash'];
   let keyCursor = 0;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   async function generateOne(pillar, lang) {
     const finalSlug = `${pillar.baseSlug}-${lang.code}`;
@@ -310,9 +311,10 @@ async function main() {
     }
     const prompt = buildPrompt(pillar, lang);
     let lastErr = null;
-    for (let a = 0; a < API_KEYS.length * MODELS.length; a++) {
+    const totalAttempts = Math.max(6, API_KEYS.length * MODELS.length * 2);
+    for (let a = 0; a < totalAttempts; a++) {
       const key = API_KEYS[(keyCursor++) % API_KEYS.length];
-      const model = MODELS[Math.floor(a / API_KEYS.length) % MODELS.length];
+      const model = MODELS[a % MODELS.length];
       try {
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,
@@ -329,6 +331,9 @@ async function main() {
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (!res.ok || !rawText) {
           lastErr = data?.error?.message || `HTTP ${res.status}`;
+          if (res.status === 429 || res.status >= 500) {
+            await sleep(2500 * (a + 1));
+          }
           continue;
         }
         const { content } = sanitizeMarkdown(rawText, finalSlug, pillar);
@@ -337,9 +342,11 @@ async function main() {
         return { slug: finalSlug, created: true };
       } catch (e) {
         lastErr = e.message;
+        await sleep(2000 * (a + 1));
       }
     }
-    throw new Error(`FAILED ${finalSlug}: ${lastErr}`);
+    console.warn(`⚠️ Skipped ${finalSlug} after ${totalAttempts} attempts: ${lastErr}`);
+    return { slug: finalSlug, failed: true, error: lastErr };
   }
 
   const jobs = [];
@@ -352,13 +359,19 @@ async function main() {
   let idx = 0;
   const results = [];
   await Promise.all(
-    Array.from({ length: 6 }, async () => {
+    Array.from({ length: 3 }, async () => {
       while (idx < jobs.length) {
         const i = idx++;
         results[i] = await jobs[i]();
       }
     })
   );
+
+  const createdCountCheck = results.filter((r) => r?.created).length;
+  const failedCountCheck = results.filter((r) => r?.failed).length;
+  if (createdCountCheck === 0 && failedCountCheck > 0) {
+    throw new Error(`All ${failedCountCheck} posts failed. Check GEMINI_API_KEY secret in GitHub Actions!`);
+  }
 
   // Update viral_cards_manifest.json
   const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
