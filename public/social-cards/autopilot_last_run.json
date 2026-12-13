@@ -1,30 +1,30 @@
 {
-  "date": "2026-12-13",
+  "date": "2026-12-12",
   "generatedCount": 48,
-  "totalPosts": 4120,
+  "totalPosts": 4168,
   "addedCards": 4,
   "idols": [
     {
       "type": "SAJU",
-      "idol": "NCT 127 Taeyong",
-      "baseSlug": "nct-127-taeyong-saju-analysis"
+      "idol": "NCT 127 Jaehyun",
+      "baseSlug": "nct-127-jaehyun-saju-analysis"
     },
     {
       "type": "SAJU",
-      "idol": "NCT 127 Doyoung",
-      "baseSlug": "nct-127-doyoung-saju-analysis"
-    },
-    {
-      "type": "BEAUTY",
       "idol": "NCT 127 Mark",
-      "baseSlug": "nct-127-mark-personal-color-analysis"
+      "baseSlug": "nct-127-mark-saju-analysis"
     },
     {
       "type": "BEAUTY",
-      "idol": "NCT 127 Haechan",
-      "baseSlug": "nct-127-haechan-personal-color-analysis"
+      "idol": "WayV Xiaojun",
+      "baseSlug": "wayv-xiaojun-personal-color-analysis"
+    },
+    {
+      "type": "BEAUTY",
+      "idol": "WayV Hendery",
+      "baseSlug": "wayv-hendery-personal-color-analysis"
     }
   ],
   "status": "success",
-  "ranAt": "2026-12-13T07:56:46.073Z"
+  "ranAt": "2026-12-13T08:54:48.774Z"
 }

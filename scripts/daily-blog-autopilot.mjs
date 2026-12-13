@@ -13,9 +13,9 @@ const MANIFEST_PATH = path.join(ROOT, 'public/social-cards/viral_cards_manifest.
 const STATUS_PATH = path.join(ROOT, 'public/social-cards/autopilot_last_run.json');
 const DRY_RUN = process.argv.includes('--dry-run');
 
-// Today in KST (YYYY-MM-DD)
+// Today in KST (YYYY-MM-DD), or explicit TARGET_DATE env override for backfill
 const nowKst = new Date(Date.now() + 9 * 60 * 60 * 1000);
-const TARGET_DATE = nowKst.toISOString().slice(0, 10);
+const TARGET_DATE = process.env.TARGET_DATE || nowKst.toISOString().slice(0, 10);
 
 const LANGUAGES = [
   { code: 'en', name: 'English' },
