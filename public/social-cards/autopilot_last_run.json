@@ -1,30 +1,30 @@
 {
   "date": "2026-12-14",
   "generatedCount": 48,
-  "totalPosts": 4216,
+  "totalPosts": 4264,
   "addedCards": 4,
   "idols": [
     {
       "type": "SAJU",
-      "idol": "NCT 127 Haechan",
-      "baseSlug": "nct-127-haechan-saju-analysis"
+      "idol": "NCT DREAM Haechan",
+      "baseSlug": "nct-dream-haechan-saju-analysis"
     },
     {
       "type": "SAJU",
-      "idol": "NCT DREAM Mark",
-      "baseSlug": "nct-dream-mark-saju-analysis"
+      "idol": "Miyeon ((G)I-DLE)",
+      "baseSlug": "miyeon-g-i-dle-saju-analysis"
     },
     {
       "type": "BEAUTY",
-      "idol": "WayV Yangyang",
-      "baseSlug": "wayv-yangyang-personal-color-analysis"
+      "idol": "Red Velvet Yeri",
+      "baseSlug": "red-velvet-yeri-personal-color-analysis"
     },
     {
       "type": "BEAUTY",
-      "idol": "ATEEZ San",
-      "baseSlug": "ateez-san-personal-color-analysis"
+      "idol": "EXO Xiumin",
+      "baseSlug": "exo-xiumin-personal-color-analysis"
     }
   ],
   "status": "success",
-  "ranAt": "2026-12-14T03:54:09.583Z"
+  "ranAt": "2026-12-14T13:35:39.725Z"
 }
