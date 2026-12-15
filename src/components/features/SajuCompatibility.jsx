@@ -530,7 +530,49 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                         </div>
                       )}
                     </div>
-                    <div className="flex-1 flex flex-col items-center justify-center bg-zinc-900/50 rounded-xl border border-dashed border-zinc-700 p-4 mt-2">
+
+                    {/* 1-Click Trending Idol Quick-Pick Chips (Backed by Top GA4 Traffic: BTS, BLACKPINK, IVE, XG) */}
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-1.5">
+                        🔥 Trending 1-Click Matches
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {[
+                          { name: 'Jungkook (BTS)', label: 'Jungkook · BTS' },
+                          { name: 'Jimin (BTS)', label: 'Jimin · BTS' },
+                          { name: 'V (BTS)', label: 'V · BTS' },
+                          { name: 'Jennie (BLACKPINK)', label: 'Jennie · BP' },
+                          { name: 'Wonyoung (IVE)', label: 'Wonyoung · IVE' },
+                          { name: 'Liz (IVE)', label: 'Liz · IVE' },
+                          { name: 'Hinata (XG)', label: 'Hinata · XG' },
+                        ].map((chip) => {
+                          const matched = idolsDB.find((i) => i.name === chip.name);
+                          if (!matched) return null;
+                          const isActive = selectedIdol?.name === chip.name;
+                          return (
+                            <button
+                              key={chip.name}
+                              type="button"
+                              onClick={() => {
+                                setSelectedIdol(matched);
+                                setIsDropdownOpen(false);
+                                setSearchQuery('');
+                                trackEvent('idol_quick_pick', { idol_name: chip.name });
+                              }}
+                              className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${
+                                isActive
+                                  ? 'bg-pink-500/20 border-pink-400 text-pink-200 shadow-[0_0_12px_rgba(236,72,153,0.3)]'
+                                  : 'bg-zinc-900/90 border-white/10 text-zinc-400 hover:border-pink-500/40 hover:text-white'
+                              }`}
+                            >
+                              {chip.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="flex-1 flex flex-col items-center justify-center bg-zinc-900/50 rounded-xl border border-dashed border-zinc-700 p-4 mt-1">
                       {selectedIdol && (
                         <div className="text-center">
                           <div className={`w-16 h-16 mx-auto rounded-full bg-gradient-to-br ${groupColors.bg} border ${groupColors.border} flex items-center justify-center mb-3`}>
