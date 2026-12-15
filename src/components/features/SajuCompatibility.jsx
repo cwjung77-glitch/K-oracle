@@ -87,6 +87,7 @@ export default function SajuCompatibility({ onUnlockPremium }) {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [quickPickGroup, setQuickPickGroup] = useState('TOP');
   const searchRef = useRef(null);
   const [selectedIdol, setSelectedIdol] = useState(idolsDB[0]);
 
@@ -531,44 +532,95 @@ export default function SajuCompatibility({ onUnlockPremium }) {
                       )}
                     </div>
 
-                    {/* 1-Click Trending Idol Quick-Pick Chips (Backed by Top GA4 Traffic: BTS, BLACKPINK, IVE, XG) */}
-                    <div>
-                      <div className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-1.5">
-                        🔥 Trending 1-Click Matches
+                    {/* 1-Click Group Tabs + Member Quick-Pick Chips (87 Top Global K-Pop Idols) */}
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-bold uppercase tracking-widest text-zinc-500">
+                          🔥 1-Click Idol Quick-Pick
+                        </span>
+                        <span className="text-[10px] text-zinc-500">Pick group &rarr; tap member</span>
                       </div>
-                      <div className="flex flex-wrap gap-1.5">
+
+                      {/* Group Filter Pills */}
+                      <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none">
                         {[
-                          { name: 'Jungkook (BTS)', label: 'Jungkook · BTS' },
-                          { name: 'Jimin (BTS)', label: 'Jimin · BTS' },
-                          { name: 'V (BTS)', label: 'V · BTS' },
-                          { name: 'Jennie (BLACKPINK)', label: 'Jennie · BP' },
-                          { name: 'Wonyoung (IVE)', label: 'Wonyoung · IVE' },
-                          { name: 'Liz (IVE)', label: 'Liz · IVE' },
-                          { name: 'Hinata (XG)', label: 'Hinata · XG' },
-                        ].map((chip) => {
-                          const matched = idolsDB.find((i) => i.name === chip.name);
-                          if (!matched) return null;
-                          const isActive = selectedIdol?.name === chip.name;
-                          return (
-                            <button
-                              key={chip.name}
-                              type="button"
-                              onClick={() => {
-                                setSelectedIdol(matched);
-                                setIsDropdownOpen(false);
-                                setSearchQuery('');
-                                trackEvent('idol_quick_pick', { idol_name: chip.name });
-                              }}
-                              className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${
-                                isActive
-                                  ? 'bg-pink-500/20 border-pink-400 text-pink-200 shadow-[0_0_12px_rgba(236,72,153,0.3)]'
-                                  : 'bg-zinc-900/90 border-white/10 text-zinc-400 hover:border-pink-500/40 hover:text-white'
-                              }`}
-                            >
-                              {chip.label}
-                            </button>
-                          );
-                        })}
+                          { id: 'TOP', label: '🔥 Top' },
+                          { id: 'BTS', label: 'BTS' },
+                          { id: 'BLACKPINK', label: 'BLACKPINK' },
+                          { id: 'IVE', label: 'IVE' },
+                          { id: 'NewJeans', label: 'NewJeans' },
+                          { id: 'aespa', label: 'aespa' },
+                          { id: 'Stray Kids', label: 'Stray Kids' },
+                          { id: 'SEVENTEEN', label: 'SEVENTEEN' },
+                          { id: 'ENHYPEN', label: 'ENHYPEN' },
+                          { id: 'LE SSERAFIM', label: 'LE SSERAFIM' },
+                          { id: 'TWICE', label: 'TWICE' },
+                          { id: 'ILLIT', label: 'ILLIT' },
+                          { id: 'BABYMONSTER', label: 'BABYMONSTER' },
+                          { id: 'XG', label: 'XG' },
+                        ].map((g) => (
+                          <button
+                            key={g.id}
+                            type="button"
+                            onClick={() => setQuickPickGroup(g.id)}
+                            className={`px-2.5 py-1 rounded-lg text-[10px] font-black whitespace-nowrap border transition-all shrink-0 ${
+                              quickPickGroup === g.id
+                                ? 'bg-violet-600/30 border-violet-400 text-white'
+                                : 'bg-zinc-950/80 border-white/10 text-zinc-400 hover:text-zinc-200'
+                            }`}
+                          >
+                            {g.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Member 1-Click Chips */}
+                      <div className="flex flex-wrap gap-1.5">
+                        {(() => {
+                          const topDefaults = [
+                            'Jungkook (BTS)',
+                            'Jimin (BTS)',
+                            'V (BTS)',
+                            'Jennie (BLACKPINK)',
+                            'Wonyoung (IVE)',
+                            'Liz (IVE)',
+                            'Karina (aespa)',
+                            'Hinata (XG)',
+                            'Felix (Stray Kids)',
+                            'Hanni (NewJeans)',
+                            'Sunoo (ENHYPEN)',
+                            'Wonhee (ILLIT)',
+                          ];
+                          const list =
+                            quickPickGroup === 'TOP'
+                              ? topDefaults.map((n) => idolsDB.find((i) => i.name === n)).filter(Boolean)
+                              : idolsDB.filter((i) => i.name.endsWith(`(${quickPickGroup})`));
+
+                          return list.map((idol) => {
+                            const shortName = idol.name.replace(/\s*\([^)]+\)$/, '');
+                            const groupTag = quickPickGroup === 'TOP' ? ` · ${(idol.name.match(/\(([^)]+)\)/)?.[1] || '').replace('BLACKPINK', 'BP').replace('Stray Kids', 'SKZ').replace('NewJeans', 'NJ')}` : '';
+                            const isActive = selectedIdol?.name === idol.name;
+                            return (
+                              <button
+                                key={idol.name}
+                                type="button"
+                                onClick={() => {
+                                  setSelectedIdol(idol);
+                                  setIsDropdownOpen(false);
+                                  setSearchQuery('');
+                                  trackEvent('idol_quick_pick', { idol_name: idol.name, group_tab: quickPickGroup });
+                                }}
+                                className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-all ${
+                                  isActive
+                                    ? 'bg-pink-500/20 border-pink-400 text-pink-200 shadow-[0_0_12px_rgba(236,72,153,0.3)]'
+                                    : 'bg-zinc-900/90 border-white/10 text-zinc-400 hover:border-pink-500/40 hover:text-white'
+                                }`}
+                              >
+                                {shortName}{groupTag}
+                              </button>
+                            );
+                          });
+                        })()}
                       </div>
                     </div>
 
