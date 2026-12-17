@@ -1,30 +1,30 @@
 {
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "generatedCount": 48,
-  "totalPosts": 4360,
+  "totalPosts": 4408,
   "addedCards": 4,
   "idols": [
     {
       "type": "SAJU",
-      "idol": "Yuqi ((G)I-DLE)",
-      "baseSlug": "yuqi-g-i-dle-saju-analysis"
+      "idol": "ZEROBASEONE Yujin",
+      "baseSlug": "zerobaseone-yujin-saju-analysis"
     },
     {
       "type": "SAJU",
-      "idol": "Shuhua ((G)I-DLE)",
-      "baseSlug": "shuhua-g-i-dle-saju-analysis"
+      "idol": "CIX BX",
+      "baseSlug": "cix-bx-saju-analysis"
     },
     {
       "type": "BEAUTY",
-      "idol": "EXO Baekhyun",
-      "baseSlug": "exo-baekhyun-personal-color-analysis"
+      "idol": "EXO Chanyeol",
+      "baseSlug": "exo-chanyeol-personal-color-analysis"
     },
     {
       "type": "BEAUTY",
-      "idol": "EXO Chen",
-      "baseSlug": "exo-chen-personal-color-analysis"
+      "idol": "EXO D.O.",
+      "baseSlug": "exo-d-o-personal-color-analysis"
     }
   ],
   "status": "success",
-  "ranAt": "2026-12-16T11:38:49.142Z"
+  "ranAt": "2026-12-17T05:31:21.628Z"
 }
