@@ -116,7 +116,7 @@ export default function BlogFilter({ posts }) {
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {displayedPosts.map((post) => (
-              <Link href={`/blog/${post.slug}`} key={post.slug} className="group block">
+              <Link href={`/blog/${post.slug}`} prefetch={false} key={post.slug} className="group block">
                 <div
                   className={`bg-zinc-900/40 border border-white/10 rounded-3xl p-8 h-full hover:bg-zinc-800/60 transition-all duration-300 flex flex-col justify-between ${
                     post.category === 'Personal Color' ? 'hover:border-pink-500/50' : 'hover:border-yellow-500/50'

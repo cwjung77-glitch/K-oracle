@@ -67,6 +67,7 @@ export default function IdolDirectoryClient({ groupedIdols, sortedGroups, totalC
                   <li key={idol.slug} className="flex items-center justify-between">
                     <Link
                       href={`/idols/${idol.slug}`}
+                      prefetch={false}
                       className="text-zinc-200 hover:text-white hover:underline decoration-yellow-500 underline-offset-4 transition-all font-medium"
                     >
                       {idol.member}

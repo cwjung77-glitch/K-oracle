@@ -10,6 +10,7 @@ import BlogNavbar from '@/components/features/BlogNavbar';
 import { ArrowLeft, Globe } from 'lucide-react';
 
 const BASE_URL = 'https://www.thekoracle.com';
+export const dynamicParams = false;
 
 const SUPPORTED_LANGUAGES = [
   { code: 'en', label: 'English', native: 'English' },
@@ -418,6 +419,7 @@ export default async function BlogPost({ params }) {
                   <Link
                     key={lang.code}
                     href={`/blog/${targetSlug}`}
+                    prefetch={false}
                     hrefLang={lang.code}
                     lang={lang.code}
                     aria-current={isCurrent ? 'page' : undefined}
@@ -462,6 +464,7 @@ export default async function BlogPost({ params }) {
                       <Link
                         key={post.slug}
                         href={`/blog/${post.slug}`}
+                        prefetch={false}
                         className="p-4 rounded-2xl bg-zinc-900/75 border border-white/10 hover:border-yellow-500/40 transition-all flex flex-col justify-between group"
                       >
                         <div>

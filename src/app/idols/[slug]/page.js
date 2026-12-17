@@ -50,6 +50,8 @@ const ELEMENT_PROFILES = {
 };
 
 // 1. Generate Static Params (SSG) for 500+ idols
+export const dynamicParams = false;
+
 export async function generateStaticParams() {
   return idolsDB.map((idol) => {
     const { slug } = parseIdolName(idol.name);
@@ -329,6 +331,7 @@ export default async function IdolProfilePage({ params }) {
                 <Link
                   key={rel.slug}
                   href={`/idols/${rel.slug}`}
+                  prefetch={false}
                   className="p-4 rounded-2xl bg-zinc-900/80 border border-zinc-800 hover:border-yellow-500/50 transition-all group"
                 >
                   <div className="text-sm font-black text-white group-hover:text-yellow-400 transition-colors truncate">
