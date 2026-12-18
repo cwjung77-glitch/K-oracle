@@ -1,30 +1,30 @@
 {
-  "date": "2026-12-17",
+  "date": "2026-12-18",
   "generatedCount": 48,
-  "totalPosts": 4408,
+  "totalPosts": 4456,
   "addedCards": 4,
   "idols": [
     {
       "type": "SAJU",
-      "idol": "ZEROBASEONE Yujin",
-      "baseSlug": "zerobaseone-yujin-saju-analysis"
+      "idol": "CIX Yonghee",
+      "baseSlug": "cix-yonghee-saju-analysis"
     },
     {
       "type": "SAJU",
-      "idol": "CIX BX",
-      "baseSlug": "cix-bx-saju-analysis"
+      "idol": "CIX Bae Jinyoung",
+      "baseSlug": "cix-bae-jinyoung-saju-analysis"
     },
     {
       "type": "BEAUTY",
-      "idol": "EXO Chanyeol",
-      "baseSlug": "exo-chanyeol-personal-color-analysis"
+      "idol": "EXO Kai",
+      "baseSlug": "exo-kai-personal-color-analysis"
     },
     {
       "type": "BEAUTY",
-      "idol": "EXO D.O.",
-      "baseSlug": "exo-d-o-personal-color-analysis"
+      "idol": "EXO Sehun",
+      "baseSlug": "exo-sehun-personal-color-analysis"
     }
   ],
   "status": "success",
-  "ranAt": "2026-12-17T05:31:21.628Z"
+  "ranAt": "2026-12-18T04:57:26.617Z"
 }
