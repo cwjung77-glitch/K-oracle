@@ -19,20 +19,33 @@ export default function BlogIndex() {
 
   let posts = [];
   try {
-    const files = fs.readdirSync(contentDir);
-    posts = files
-      .filter((file) => file.endsWith('.md'))
+    const files = fs.readdirSync(contentDir).filter((file) => file.endsWith('.md'));
+    // Deduplicate to 1 canonical entry per topic (prefer -en) to cut /blog RSC payload by ~92%
+    const topicMap = new Map();
+    for (const file of files) {
+      const slug = file.replace('.md', '');
+      const m = slug.match(/(.+)-(en|es|th|id|ja|de|it|pt|pl|ru|vi|fr)$/);
+      const base = m ? m[1] : slug;
+      const lang = m ? m[2] : 'en';
+      const existing = topicMap.get(base);
+      if (!existing || lang === 'en') {
+        topicMap.set(base, file);
+      }
+    }
+
+    posts = Array.from(topicMap.values())
       .map((file) => {
         const filePath = path.join(contentDir, file);
         const fileContent = fs.readFileSync(filePath, 'utf8');
         const { data } = matter(fileContent);
+        const rawExcerpt = String(data.excerpt || '').trim();
 
         return {
           title: data.title || '',
-          excerpt: data.excerpt || '',
+          excerpt: rawExcerpt.length > 115 ? `${rawExcerpt.slice(0, 112)}...` : rawExcerpt,
           date: data.date ? String(data.date).slice(0, 10) : '',
           author: data.author || 'K-Oracle',
-          tags: Array.isArray(data.tags) ? data.tags.slice(0, 4) : [],
+          tags: Array.isArray(data.tags) ? data.tags.slice(0, 3) : [],
           slug: file.replace('.md', ''),
         };
       })

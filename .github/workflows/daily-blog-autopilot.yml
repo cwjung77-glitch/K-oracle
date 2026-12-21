@@ -2,8 +2,8 @@ name: Daily K-Oracle Blog Autopilot (48 Posts / 12 Langs)
 
 on:
   schedule:
-    # Runs every day at 00:00 UTC (09:00 AM KST)
-    - cron: '0 0 * * *'
+    # Runs Mon, Wed, Fri at 00:00 UTC (09:00 AM KST) — 144 posts/week while keeping Vercel CDN warm
+    - cron: '0 0 * * 1,3,5'
   workflow_dispatch:
 
 permissions:
