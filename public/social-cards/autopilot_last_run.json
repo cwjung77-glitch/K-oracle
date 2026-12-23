@@ -1,30 +1,30 @@
 {
-  "date": "2026-12-21",
+  "date": "2026-12-23",
   "generatedCount": 48,
-  "totalPosts": 4600,
+  "totalPosts": 4648,
   "addedCards": 4,
   "idols": [
     {
       "type": "SAJU",
-      "idol": "ONEUS Hwanwoong",
-      "baseSlug": "oneus-hwanwoong-saju-analysis"
+      "idol": "AB6IX Woong",
+      "baseSlug": "ab6ix-woong-saju-analysis"
     },
     {
       "type": "SAJU",
-      "idol": "ONEUS Xion",
-      "baseSlug": "oneus-xion-saju-analysis"
+      "idol": "AB6IX Donghyun",
+      "baseSlug": "ab6ix-donghyun-saju-analysis"
     },
     {
       "type": "BEAUTY",
-      "idol": "Shuhua ((G)I-DLE)",
-      "baseSlug": "shuhua-g-i-dle-personal-color-analysis"
+      "idol": "STAYC Sieun",
+      "baseSlug": "stayc-sieun-personal-color-analysis"
     },
     {
       "type": "BEAUTY",
-      "idol": "STAYC Sumin",
-      "baseSlug": "stayc-sumin-personal-color-analysis"
+      "idol": "STAYC Isa",
+      "baseSlug": "stayc-isa-personal-color-analysis"
     }
   ],
   "status": "success",
-  "ranAt": "2026-12-21T05:03:15.793Z"
+  "ranAt": "2026-12-23T04:55:15.346Z"
 }
