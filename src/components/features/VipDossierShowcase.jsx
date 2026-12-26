@@ -96,8 +96,8 @@ export default function VipDossierShowcase() {
                     <div className="text-sm font-black text-[#1D1A16]">Master Hyeon of Bukchon</div>
                   </div>
                 </div>
-                <div className="w-10 h-10 rounded-lg bg-[#B42C25] text-[#FAF4E8] border border-[#E5A93C] flex items-center justify-center font-serif font-black text-sm shadow-sm">
-                  御命
+                <div className="w-10 h-10 rounded-lg bg-[#B42C25] text-[#FAF4E8] border border-[#E5A93C] flex items-center justify-center font-black text-xs shadow-sm">
+                  서울
                 </div>
               </div>
 
