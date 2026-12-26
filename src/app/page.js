@@ -8,6 +8,7 @@ import CheckoutModal from '../components/features/CheckoutModal';
 import DeepDiveReport from '../components/features/DeepDiveReport';
 import BeautyDeepDiveReport from '../components/features/BeautyDeepDiveReport';
 import DailyFortune from '../components/features/DailyFortune';
+import VipDossierShowcase from '../components/features/VipDossierShowcase';
 
 import LoginModal from '../components/features/LoginModal';
 import Link from 'next/link';
@@ -118,12 +119,14 @@ export default function OracleLanding() {
       <nav className="fixed w-full top-0 z-50 border-b border-white/5 bg-[#050505]/60 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center gap-4 sm:gap-8 flex-shrink-0">
-            <div className="text-[17px] sm:text-xl md:text-2xl font-black tracking-widest cursor-pointer whitespace-nowrap" onClick={handleLogoClick}>
-              <span className="text-violet-400">K</span>-ORACLE
+            <div className="text-[17px] sm:text-xl md:text-2xl font-black tracking-widest cursor-pointer whitespace-nowrap flex items-center gap-2" onClick={handleLogoClick}>
+              <span className="w-6 h-6 rounded-full bg-[#B42C25] border border-amber-300/60 text-[#FAF4E8] font-serif text-xs flex items-center justify-center">命</span>
+              <span><span className="text-amber-300">K</span>-ORACLE</span>
             </div>
             <nav className="flex items-center gap-3 sm:gap-6">
-              <Link href="/idols" className="text-xs sm:text-sm font-bold text-yellow-500 hover:text-yellow-400 transition-colors">Idols</Link>
-              <Link href="/blog" className="text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition-colors">Blog</Link>
+              <Link href="/idols" className="text-xs sm:text-sm font-bold text-amber-300 hover:text-amber-200 transition-colors">Idols</Link>
+              <Link href="/blog" className="text-xs sm:text-sm font-bold text-zinc-400 hover:text-white transition-colors">Journal</Link>
+              <Link href="/about" className="hidden sm:inline text-xs sm:text-sm font-bold text-zinc-400 hover:text-amber-200 transition-colors">Maison</Link>
             </nav>
           </div>
           <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
@@ -156,13 +159,13 @@ export default function OracleLanding() {
 
       {/* Hero Section */}
       <section className="relative pt-24 md:pt-36 pb-16 px-6 max-w-5xl mx-auto text-center z-10">
-        {/* 2027 New Year Daewoon Peak Announcement Ribbon */}
+        {/* 2027 New Year Daewoon Peak Announcement Ribbon (Editorial Champagne Gold) */}
         <a
           href="#premium-report"
-          className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-amber-500/20 via-fuchsia-500/15 to-violet-500/20 border border-amber-400/40 hover:border-amber-300 text-xs font-bold text-amber-200 mb-6 transition-all shadow-[0_0_24px_rgba(245,158,11,0.18)]"
+          className="inline-flex flex-wrap items-center justify-center gap-2.5 px-4 py-2 rounded-full bg-zinc-950/80 border border-amber-400/35 hover:border-amber-300 text-xs font-semibold text-amber-200/95 mb-6 transition-all shadow-[0_0_24px_rgba(245,158,11,0.12)]"
         >
-          <span>🎍 2027 Red Goat (丁未) New Year Saju &amp; 10-Yr Daewoon Edition Live</span>
-          <span className="px-2 py-0.5 rounded-full bg-amber-400 text-black font-black text-[10px] uppercase">Early Bird $11.99 &rarr;</span>
+          <span className="tracking-wide">2027 Red Goat (<span className="font-serif">丁未</span>) New Year Saju &amp; 10-Yr Daewoon Edition</span>
+          <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-black font-black text-[10px] uppercase tracking-wider">Early Bird $11.99 &rarr;</span>
         </a>
 
         {/* 85:15 Neo-Joseon Crimson Seal Badge */}
@@ -412,12 +415,15 @@ export default function OracleLanding() {
         <section className="mt-32 border-t border-white/5 bg-zinc-950/50 py-24 px-6 relative" id="premium-report">
           {!hasPaid ? (
             <div className="text-center w-full max-w-5xl mx-auto">
+              {/* Stage 1 Luxury Addition: Real Interactive VIP Dossier Preview Before Checkout */}
+              <VipDossierShowcase />
+
               {activeTab === 'saju' ? (
                 <div className="max-w-5xl mx-auto w-full px-4">
-                  <h2 className="text-3xl md:text-5xl font-black mb-4">
+                  <h2 className="text-3xl md:text-5xl font-black mb-4 tracking-tight">
                     {t('choose_destiny', lang) || 'Choose Your'}{' '}
-                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-violet-400 to-fuchsia-500 drop-shadow-md">
-                      {t('destiny_plan', lang) || 'Destiny Plan'}
+                    <span className="font-serif italic font-normal text-amber-200">
+                      {t('destiny_plan', lang) || 'Destiny Edition'}
                     </span>
                   </h2>
                   <p className="text-zinc-400 mb-12 text-lg">
@@ -440,27 +446,27 @@ export default function OracleLanding() {
                       <button onClick={() => { setSelectedPlan("q4"); setShowCheckout(true); }} className="w-full py-3 rounded-xl border border-zinc-700 hover:bg-zinc-800 transition-colors font-bold text-zinc-300">{t('select_plan', lang) || 'Select Plan'}</button>
                     </div>
 
-                    {/* Tier 3: 2027 + 10-Yr Daewoon VIP (Most Popular) */}
-                    <div className="bg-gradient-to-b from-zinc-800/40 to-black border-2 border-zinc-400 rounded-2xl p-6 flex flex-col relative transform md:-translate-y-4 shadow-lg shadow-white/10 z-10">
-                      <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-zinc-100 text-black text-xs font-black px-4 py-1 rounded-full whitespace-nowrap">{t('most_popular', lang) || 'MOST POPULAR'}</div>
+                    {/* Tier 3: 2027 + 10-Yr Daewoon VIP (Most Popular — Champagne Gold Luxury Card) */}
+                    <div className="bg-gradient-to-b from-amber-950/25 via-zinc-900/90 to-black border-2 border-amber-400/70 rounded-2xl p-6 flex flex-col relative transform md:-translate-y-4 shadow-[0_0_50px_rgba(245,158,11,0.14)] z-10">
+                      <div className="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-amber-400 text-black text-xs font-black px-4 py-1 rounded-full whitespace-nowrap tracking-wider">{t('most_popular', lang) || 'MOST POPULAR'}</div>
                       <h3 className="text-3xl font-black text-white drop-shadow-md">{t('vip_masterplan', lang) || '2027 + 10-Yr Daewoon VIP'}</h3>
-                      <p className="text-violet-300 font-bold text-sm mt-2 mb-3 tracking-wide">{t('ult_15_months', lang) || 'THE ULTIMATE 80-YEAR LIFE MASTERPLAN'}</p>
+                      <p className="text-amber-300/90 font-bold text-xs mt-2 mb-3 tracking-[0.15em] uppercase">{t('ult_15_months', lang) || 'THE ULTIMATE 80-YEAR LIFE MASTERPLAN'}</p>
                       <div className="flex items-baseline gap-2.5 mb-2">
-                        <div className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-violet-300 to-fuchsia-400 drop-shadow-md"><span className="text-3xl text-violet-500/80 mr-1">$</span>11.99</div>
+                        <div className="text-5xl font-black text-amber-200 drop-shadow-md"><span className="text-3xl text-amber-400/80 mr-1">$</span>11.99</div>
                         <span className="text-lg font-bold text-zinc-500 line-through">$29.99</span>
                       </div>
                       <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold mb-5 w-fit">
                         Best Value • Only +$2 more than 2027 Full Year
                       </div>
                       <ul className="space-y-3 mb-8 text-sm text-zinc-200 flex-grow">
-                        <li className="flex gap-2 items-start"><Zap size={16} className="text-zinc-300 flex-shrink-0 mt-0.5" /> Full 2027 + 10-Year Daewoon (8 Cycles)</li>
+                        <li className="flex gap-2 items-start"><Zap size={16} className="text-amber-300 flex-shrink-0 mt-0.5" /> Full 2027 + 10-Year Daewoon (8 Cycles)</li>
                         <li className="flex gap-2 items-start font-semibold text-white"><Zap size={16} className="text-emerald-400 flex-shrink-0 mt-0.5" /> Hanji Scroll VIP PDF &amp; 7-Day Rituals</li>
                         <li className="flex gap-2 items-start font-semibold text-white"><Zap size={16} className="text-emerald-400 flex-shrink-0 mt-0.5" /> 50+ Masters Validation (0% Contradiction)</li>
                         <li className="flex gap-2 items-start"><Zap size={16} className="text-zinc-300 flex-shrink-0 mt-0.5" /> Deep Love, Wealth &amp; Karma Matrix</li>
                         <li className="flex gap-2 items-start"><Zap size={16} className="text-zinc-300 flex-shrink-0 mt-0.5" /> K-Beauty Luck Rx + 1:1 Master Q&amp;A</li>
-                        <li className="flex gap-2 items-start font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-300 to-yellow-300 mt-3 border border-white/10 p-2 rounded-lg bg-black/40"><Zap size={16} className="text-yellow-400 flex-shrink-0 mt-0.5" /> Exclusive 3D Holographic 2027 Amulet</li>
+                        <li className="flex gap-2 items-start font-bold text-amber-200 mt-3 border border-amber-400/25 p-2.5 rounded-lg bg-amber-950/25"><Zap size={16} className="text-amber-400 flex-shrink-0 mt-0.5" /> Exclusive 3D Holographic 2027 Amulet</li>
                       </ul>
-                      <button onClick={() => { setSelectedPlan("bundle"); setShowCheckout(true); }} className="w-full py-4 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-black transition-colors shadow-[0_0_30px_rgba(168,85,247,0.5)]">{t('unlock_masterplan', lang) || 'Unlock Masterplan'}</button>
+                      <button onClick={() => { setSelectedPlan("bundle"); setShowCheckout(true); }} className="w-full py-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-black font-black tracking-wide transition-colors shadow-[0_0_30px_rgba(245,158,11,0.3)]">{t('unlock_masterplan', lang) || 'Unlock Masterplan'}</button>
                     </div>
 
                     {/* Tier 2: 2027 Full Year ($9.99) */}
@@ -618,6 +624,7 @@ export default function OracleLanding() {
           <div className="flex flex-col items-center md:items-start">
             <span className="text-2xl font-black tracking-widest text-zinc-100 drop-shadow-md">K-ORACLE</span>
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-6 mt-4 mb-2 text-zinc-400 text-sm font-semibold">
+              <Link href="/about" className="hover:text-amber-300 transition-colors">About the Maison</Link>
               <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
               <Link href="/terms" className="hover:text-white transition-colors">Terms &amp; Refund Policy</Link>
               <Link href="/contact" className="hover:text-white transition-colors">Contact &amp; Human Support</Link>
