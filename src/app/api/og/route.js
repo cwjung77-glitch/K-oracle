@@ -48,13 +48,15 @@ export async function GET(req) {
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <div
                 style={{
+                  display: 'flex',
                   fontSize: '30px',
                   fontWeight: 900,
                   letterSpacing: '0.14em',
                   color: '#ffffff',
                 }}
               >
-                <span style={{ color: accentColor }}>K</span>-ORACLE
+                <span style={{ color: accentColor }}>K</span>
+                <span>-ORACLE</span>
               </div>
             </div>
             <div

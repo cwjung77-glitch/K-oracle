@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import BlogEngagement from '@/components/features/BlogEngagement';
 import BlogNavbar from '@/components/features/BlogNavbar';
+import InlineBriefSubscribe from '@/components/features/InlineBriefSubscribe';
 import { ArrowLeft, Globe } from 'lucide-react';
 
 const BASE_URL = 'https://www.thekoracle.com';
@@ -324,7 +325,18 @@ export default async function BlogPost({ params }) {
       <BlogNavbar />
 
       <main className="max-w-3xl mx-auto px-6 pt-32 relative z-10">
-        <Link href="/blog" className="inline-flex items-center gap-2 text-zinc-400 hover:text-yellow-500 transition-colors mb-12 font-bold text-sm">
+        {/* 2027 New Year Daewoon Peak Ribbon */}
+        <Link
+          href="/#premium-report"
+          className="mb-6 flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500/15 via-fuchsia-500/10 to-violet-500/15 border border-amber-400/30 hover:border-amber-300/60 transition-all text-xs sm:text-sm"
+        >
+          <span className="font-bold text-amber-200">
+            🎍 2027 New Year (丁未) 10-Year Daewoon Masterplan Now Open — Early Bird $11.99
+          </span>
+          <span className="font-black text-amber-300 whitespace-nowrap">Unlock &rarr;</span>
+        </Link>
+
+        <Link href="/blog" className="inline-flex items-center gap-2 text-zinc-400 hover:text-yellow-500 transition-colors mb-10 font-bold text-sm">
           <ArrowLeft size={16} /> Back to Blog
         </Link>
 
@@ -439,6 +451,11 @@ export default async function BlogPost({ params }) {
         )}
 
         <BlogEngagement title={data.title} slug={slug} />
+
+        <InlineBriefSubscribe
+          source={`blog_${slug.slice(0, 40)}`}
+          accent={slug.includes('personal-color') || slug.includes('beauty') ? 'pink' : 'gold'}
+        />
 
         {(() => {
           const isBeauty =

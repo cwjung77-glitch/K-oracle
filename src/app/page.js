@@ -155,7 +155,16 @@ export default function OracleLanding() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative pt-28 md:pt-40 pb-16 px-6 max-w-5xl mx-auto text-center z-10">
+      <section className="relative pt-24 md:pt-36 pb-16 px-6 max-w-5xl mx-auto text-center z-10">
+        {/* 2027 New Year Daewoon Peak Announcement Ribbon */}
+        <a
+          href="#premium-report"
+          className="inline-flex flex-wrap items-center justify-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-amber-500/20 via-fuchsia-500/15 to-violet-500/20 border border-amber-400/40 hover:border-amber-300 text-xs font-bold text-amber-200 mb-6 transition-all shadow-[0_0_24px_rgba(245,158,11,0.18)]"
+        >
+          <span>🎍 2027 Red Goat (丁未) New Year Saju &amp; 10-Yr Daewoon Edition Live</span>
+          <span className="px-2 py-0.5 rounded-full bg-amber-400 text-black font-black text-[10px] uppercase">Early Bird $11.99 &rarr;</span>
+        </a>
+
         {/* 85:15 Neo-Joseon Crimson Seal Badge */}
         <div className="inline-flex items-center gap-2.5 pl-2 pr-4 py-1.5 rounded-full bg-black/55 border border-amber-400/25 text-zinc-200 text-[11px] sm:text-xs font-mono tracking-widest uppercase mb-8 backdrop-blur-md shadow-[0_0_24px_rgba(234,179,8,0.1)]">
           <span className="w-6 h-6 rounded-full bg-[#B42C25] border border-amber-300/60 text-[#FAF4E8] font-serif font-black text-xs flex items-center justify-center shadow-inner">

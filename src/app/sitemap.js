@@ -3,6 +3,8 @@ import path from 'path';
 import { idolsDB } from '@/data/idols';
 import { parseIdolName } from '@/utils/slugify';
 
+export const dynamic = 'force-static';
+
 const FRONTMATTER_DATE_REGEX = /^date:\s*["']?(\d{4}-\d{2}-\d{2})["']?/m;
 const FALLBACK_DATE = new Date('2026-08-23T00:00:00.000Z');
 

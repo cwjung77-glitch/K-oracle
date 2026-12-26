@@ -5,6 +5,7 @@ import { parseIdolName } from '@/utils/slugify';
 import { getSajuFromDate } from '@/utils/zodiac';
 import BlogEngagement from '@/components/features/BlogEngagement';
 import IdolQuickMatchWidget from '@/components/features/IdolQuickMatchWidget';
+import InlineBriefSubscribe from '@/components/features/InlineBriefSubscribe';
 
 const ELEMENT_PROFILES = {
   Wood: {
@@ -347,6 +348,9 @@ export default async function IdolProfilePage({ params }) {
 
         {/* Engagement */}
         <BlogEngagement title={`${member}'s Saju`} slug={slug} />
+
+        {/* Monthly Brief Lead Capture on All 502 Idol Profiles */}
+        <InlineBriefSubscribe source={`idol_${slug.slice(0, 40)}`} accent="gold" />
 
         {/* Massive Funnel CTA */}
         <div className="mt-16 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-zinc-800 via-black to-black p-10 rounded-3xl border border-yellow-500/30 text-center relative overflow-hidden">
